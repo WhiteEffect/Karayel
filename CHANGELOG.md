@@ -1,5 +1,14 @@
 # Karayel sürüm notları
 
+## 0.12.6 · Antrenman odasında birlikte
+
+2026-12-20
+
+- **Dövüş** — Yakın dövüşte menzil ve engeller, tıkladığın anda gördüğün konumlara göre hesaplanır. Devam eden bir düelloya seyirci olarak girdiğinde kalan süreyi görürsün.
+- **Maden** — Cevherler aynı anda yenilenir. İki oyuncu aynı damarı kazarsa ödülü bir kişi alır. Sonradan girenler de kazılan yerleri görür.
+- **Lonca** — Davet ve başvurular onayla sonuçlanır. Lonca rütben, öldürme serin ve son 12 kelle kaydın antrenman hesabında saklanır.
+- **Oda yönetimi** — Yetkililer odada duyuru yapabilir, anahtar dağıtabilir ve etkinlik başlatabilir. Geç katıldığında takımını ve kalan süreyi görürsün.
+
 ## 0.12.5 · İçgüdü ve oda bildirimleri
 
 2026-12-20

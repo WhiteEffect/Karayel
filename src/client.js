@@ -216,6 +216,13 @@ if(inPublicRoom){
  }
  publicAccount(window.ZonelyMinigame).then(account=>{
   publicLogin=account
+  account.onExit=reason=>{
+   if(publicLogin!==account||!playing)return
+   const done=window.karayelFinish()
+   modal(reason==='ban'?'Giriş engellendi':'Oturum kapatıldı',
+    '<p>'+(reason==='network'?'Oda bağlantısı yenilenemedi. Tekrar giriş yap.':reason==='ban'?'Bu oda için giriş yasağın var.':'Yönetim oda bağlantını sonlandırdı.')+'</p><button data-do="reloadRoom">Yeniden bağlan</button>')
+   Promise.resolve(done).finally(()=>window.ZonelyMinigame.disconnect())
+  }
   $('name').value=cfg.name=account.name
   cfg.remote=account.save
   startGame()

@@ -2,6 +2,15 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.6',date:'2026-12-20',title:'Antrenman odasında birlikte',
+  changes:[
+   ['Dövüş','Yakın dövüşte menzil ve engeller, tıkladığın anda gördüğün konumlara göre hesaplanır. Devam eden bir düelloya seyirci olarak girdiğinde kalan süreyi görürsün.'],
+   ['Maden','Cevherler aynı anda yenilenir. İki oyuncu aynı damarı kazarsa ödülü bir kişi alır. Sonradan girenler de kazılan yerleri görür.'],
+   ['Lonca','Davet ve başvurular onayla sonuçlanır. Lonca rütben, öldürme serin ve son 12 kelle kaydın antrenman hesabında saklanır.'],
+   ['Oda yönetimi','Yetkililer odada duyuru yapabilir, anahtar dağıtabilir ve etkinlik başlatabilir. Geç katıldığında takımını ve kalan süreyi görürsün.']
+  ]
+ },
+ {
   version:'0.12.5',date:'2026-12-20',title:'İçgüdü ve oda bildirimleri',
   changes:[
    ['Tıfıl','R ile kükreyerek gücünü doldur. Sağ tıkla İçgüdü’yü kullan. Yavaşlatma kalkar, 5 saniye boyunca iki kat hızlı kazarsın. İz sür artık seni gizlemez.'],
