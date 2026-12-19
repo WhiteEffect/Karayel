@@ -11,7 +11,7 @@ const desktopSections=[
  ['Hareket','Koşu ve takla',1,[
   ['F1 / F3','Ekran','F1 arayüzü ve sohbeti gizler. F3 sol üstte sistem bilgilerini açar. Aynı tuşa tekrar basarak geri dön.'],
   ['W A S D','Koş','Otomatik koşu başlangıçta açık. Ayarlardan kapatırsan Shift ile koşarsın. Boşluk ile zıpla.'],
-  ['W W','Dört ayak koşusu','İleri tuşuna peş peşe iki kez bas veya G kullan. 100 XP’de açılır. S basılıyken geriye koşarsın. W’yi bırakman gerekmez.'],
+  ['W W','Dört ayak koşusu','Koşu ve takla ilk girişten itibaren ücretsiz. Kurt formunda iki kez W’ye veya bir kez G’ye bas. W’yi bırakmadan S ile geri koşabilirsin.'],
   ['Boşluk → Sağ tık','Takla at','Dört ayak koşusunda sıçra. Havadayken sağ tıkla ya da Sol Alt’a bas. S ile havada geri çekil. Taklada fareyle yön ver. İnişte vurursun.'],
   ['Shift','Yavaşla','Koşuda ve taklada basılı tutarak frenle. Bırakınca hızın geri gelir. Havada düşüşü kısa süre yavaşlatır.'],
   ['Ctrl','Eğil','İnsan ve kurt formunda basılı tut. Bırakınca doğrulursun.'],

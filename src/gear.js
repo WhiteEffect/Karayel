@@ -12,10 +12,9 @@ export const talons=[
 ]
 // Permanent account milestones. No coins are spent. Keep previously earned gear.
 export const clawXP=[0,150,400,750,1200,1800,2600,3600,4800]
-export const runXP=100,viewXP=[0,0,300,900]
+export const viewXP=[0,0,300,900]
 export function unlockGear(p){
  const earned=[]
- if(!p.trained&&p.xp>=runXP){p.trained=true;earned.push('Dört ayak koşusu')}
  for(const lens of [2,3])if(p.xp>=viewXP[lens]&&!p.views.includes(lens)){
   p.views.push(lens);earned.push(lens+'× kurt bakışı')
  }

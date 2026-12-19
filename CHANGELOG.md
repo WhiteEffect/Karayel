@@ -1,5 +1,12 @@
 # Karayel sürüm notları
 
+## 0.12.3 · İlk koşu
+
+2026-12-19
+
+- **Dört ayak koşusu** — Kurt formunda iki kez W’ye veya bir kez G’ye bas. İlk oyunda ve eski hesaplarda XP gerekmiyor.
+- **Takla** — Koşarken zıpla ve havada sağ tıkla. Mobilde koşu ve zıplama tuşlarından sonra Takla’ya dokun.
+
 ## 0.12.2 · Oda kayıtları
 
 2026-12-19

@@ -2,6 +2,13 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.3',date:'2026-12-19',title:'İlk koşu',
+  changes:[
+   ['Dört ayak koşusu','Kurt formunda iki kez W’ye veya bir kez G’ye bas. İlk oyunda ve eski hesaplarda XP gerekmiyor.'],
+   ['Takla','Koşarken zıpla ve havada sağ tıkla. Mobilde koşu ve zıplama tuşlarından sonra Takla’ya dokun.']
+  ]
+ },
+ {
   version:'0.12.2',date:'2026-12-19',title:'Oda kayıtları',
   changes:[
    ['Hesap hareketleri','Çok oyunculu testte odaya giriş, çıkış ve son ilerleme değişikliklerini oyun menüsünden görebilirsin.'],
