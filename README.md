@@ -26,8 +26,22 @@ Oyun geliştirme aşamasında. Herkese açık çok oyunculu sunucunun açılış
 
 Hata bildirirken oynadığın sürümü, cihazını ve hatayı tekrarlamak için izlediğin adımları ekle. Hesap bilgilerini veya güvenlik açıklarını herkese açık yazma. Özel bildirimler için [destek bölümünü](https://karayel.m-tr.com/support) kullan.
 
+## İstemci kodunu incele
+
+Karayel'in [tarayıcı kodu](src/) inceleme amacıyla yayımlanıyor. Aşağıdaki dosyalar oyunun farklı bölümlerinin nasıl çalıştığını gösteriyor.
+
+| Bölüm | Başlangıç noktası |
+| --- | --- |
+| Oyun döngüsü ve girişler | [İstemci](src/client.js) ve [dokunmatik kontroller](src/touch.js) |
+| Hareket | [Kamera takibi](src/camera.js), [yürüyüş](src/gait.js) ve [pençe duruşları](src/claw-pose.js) |
+| Görüntü | [Işıklandırma](src/light.js), [gün döngüsü](src/daylight.js) ve [efektler](src/effects.js) |
+| Arayüz | [Envanter](src/inventory.js) ve [topluluk ekranları](src/community.js) |
+| Kapalı test | [Oda bağlantısı](src/public-room.js) ve [sürüm doğrulama](src/room-loader.js) |
+
+Bu kod, özgün görseller, modeller, sesler ve sunucu bileşenleri olmadan tam oynanabilir paket oluşturmaz. Kapalı test istemcisi ayrı bir dalda şifrelenmiş olarak dağıtılır. Test davetleri, hesap bilgileri ve sunucu anahtarları bu depoda paylaşılmaz.
+
 ## Kullanım hakları
 
 **WhiteEffect · M-TR Studios**
 
-Bu depo tanıtım ve sürüm takibi için yayımlanır. Karayel’in özgün kodu ve oyun varlıkları saklıdır. Kendi oynanış videolarını paylaşabilirsin. Ayrıntılar [oyuncu lisansında](LICENSE) ve [künye sayfasında](https://karayel.m-tr.com/#/lisanslar) yer alıyor.
+Tüm hakları saklıdır. Kaynak kodunu burada okuyabilirsin. GitHub'ın platform içi görüntüleme ve çatallama izinleri saklıdır. Özgün kodu veya oyun varlıklarını kendi projelerinde kullanmak, uyarlamak veya yeniden dağıtmak için yazılı izin gerekir. Kendi oynanış videolarını paylaşabilirsin. Ayrıntılar [kullanım koşullarında](LICENSE) ve [künye sayfasında](https://karayel.m-tr.com/#/lisanslar) yer alıyor.

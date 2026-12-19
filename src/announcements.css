@@ -1,0 +1,6 @@
+#arenaAlert,#wallMeter{position:absolute;pointer-events:none;left:50%;transform:translateX(-50%)}
+#arenaAlert{top:18%;text-align:center;max-width:min(78vw,1100px);width:max-content;overflow-wrap:anywhere;line-height:1.1;font-family:Karayel,Arial,sans-serif;font-size:clamp(22px,4.1vw,66px);text-shadow:0 3px 4px #100908,0 0 20px #130e09;z-index:11;padding:.2em .5em;background:linear-gradient(90deg,transparent,#160d08a8 20%,#160d08a8 80%,transparent)}
+#wallMeter{top:60%;width:96px;height:6px;border:1px solid #241309;background:#1e1511a1;box-shadow:0 1px 6px #0009;border-radius:8px;overflow:hidden}
+#wallMeter i{display:block;width:100%;height:100%;transform-origin:left;background:#fbd281}
+#wallMeter.tired i{background:#ff6759}
+#kyUpgrade{position:fixed;inset:6% 4% auto;z-index:2147483646;max-width:850px;margin:auto;padding:18px 25px;border:1px solid #fcb663;background:#1a0c07f5;color:#ffe5b8;font:clamp(18px,3vw,32px)/1.3 Karayel,Arial,sans-serif;text-align:center;box-shadow:0 6px 40px #0008;pointer-events:none}

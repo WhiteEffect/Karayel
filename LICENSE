@@ -1,5 +1,5 @@
 KARAYEL • OYUNCU LİSANSI
-Sürüm 1.0 • 19 Aralık 2026
+Sürüm 1.1 • 19 Aralık 2026
 
 Karayel • M-TR Studios • Yapımcı WhiteEffect
 Karayel'in özgün kodu, modelleri, çizimleri, sesleri, haritası ve arayüzü
@@ -9,6 +9,16 @@ Oyuncu, Karayel'i resmî yayın üzerinden kişisel olarak oynayabilir.
 Oyunun çalışması için gereken geçici tarayıcı kopyalarına izin verilir.
 Oyuncu kendi oynanışına ait ekran görüntülerini, videoları ve yayınları
 paylaşabilir. Bunların resmî bir yayın olduğu izlenimi verilemez.
+
+KAYNAK KODUNU İNCELEME
+
+WhiteEffect/Karayel deposunda yayımlanan özgün istemci dosyaları
+inceleme amacıyla görülebilir. GitHub'ın geçerli hizmet koşulları
+çerçevesinde depoyu görüntüleme ve platform içi çatallama (fork) hakları
+saklıdır. Bu haklar dışında, hak sahibinin önceden verdiği yazılı izin
+olmadan kodun tamamını veya bir bölümünü başka bir projede kullanma,
+uyarlama, yeniden dağıtma veya ticari olarak değerlendirme izni verilmez.
+Bu koşullar ücretsiz projeler için de geçerlidir.
 
 Yürürlükteki mevzuatın izin verdiği kullanımlar saklıdır. Bunun dışındaki
 kullanımlarda oyunun kaynak kodunu veya özgün varlıklarını ayrı bir paket

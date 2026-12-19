@@ -1,0 +1,97 @@
+/* Game overlays and combat log */
+#game.noHud :is(#hud,#wounded,#damage,#lensDrops),#game.noHud~#toast{display:none!important}
+#hud #telemetry{position:absolute;top:14px;left:16px;max-width:min(62vw,550px);margin:0;padding:8px 12px;color:#f8eed9;background:#100f11bf;border-left:2px solid #d99f54;font:600 13px/1.48 Consolas,monospace;text-shadow:1px 1px #000;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}
+#hud #telemetry::first-line{color:#ffcf7d}
+#hud #telemetry:not([hidden])~#chatBox{top:186px}
+#chatLog:empty{display:none}
+#chatBox:focus-within #chatLog{overflow-y:auto;pointer-events:auto}
+@keyframes chatLife{0%,81%{opacity:1}100%{opacity:0}}
+#chatLog .talkLine:not(.history){animation:chatLife 9s linear forwards}
+#game #hud #feed{gap:3px;grid-auto-rows:34px;justify-items:end;max-width:calc(100vw - 18px)}
+#game .hunt{height:34px;display:flex;gap:7px;align-items:center;min-width:0;max-width:min(545px,calc(100vw - 32px));padding:2px 10px 2px 3px;white-space:nowrap;box-sizing:border-box;border-width:1px 3px 1px 0;background:linear-gradient(94deg,#110e10ea,#291916ed 65%,#160e0cf2)}
+#game .hunt.personal{background:linear-gradient(94deg,#2d100fea,#59241cf0 60%,#28170eee)}
+#game .hunt .beastPic{width:27px;height:27px;flex:none}
+#game .hunters{display:flex;align-items:center;gap:6px;min-width:0;font:600 14px/1.15 'Segoe UI',Arial}
+#game .hunters :is(b,span){white-space:nowrap;min-width:0;text-overflow:ellipsis;overflow:hidden;max-width:17ch}
+#game .hunters span{color:#ffaf99}
+#game .hunt strong,#game .hunt small{font:700 12px/1 Karayel,Arial;letter-spacing:.5px;flex:none;padding-left:7px;border-left:1px solid #ebc3916e}
+#game .hunt small{color:#ffd895}
+#game .hunt :is(strong,small):empty{display:none}
+.weaponArt{display:inline-block;flex:0 0 28px;width:28px;height:28px;background:url(HUNTATLAS) 0 50%/400% 132% no-repeat}
+.weaponArt.blade{background-position-x:33.333%}
+.weaponArt.power{background-position-x:66.667%}
+.weaponArt.head{background-position-x:100%}
+#hud #opponent{position:absolute;right:17px;top:48%;display:flex;gap:10px;align-items:center;width:clamp(233px,23vw,310px);text-align:left;box-sizing:border-box;padding:8px 12px 9px 8px;color:#ffe6ba;border-block:1px solid #ba955b;background:linear-gradient(104deg,#18171bf5,#211410ed 72%,#331610eb);box-shadow:inset -3px 0 #d5a267;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 calc(100% - 10px),0 10px)}
+#opponent #enemyPic{display:block;flex:none;width:48px;height:48px;border:1px solid #ba955b;background:radial-gradient(ellipse at 60% 43%,#97582d,#231713)}
+.enemyInfo{display:grid;flex:1;min-width:0;gap:3px}
+.enemyInfo :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#enemyRole{font:600 11px 'Segoe UI',sans-serif;color:#d3bd9b}
+#enemyName{font:600 16px Karayel,sans-serif}
+#enemyHP{font:700 14px Bahnschrift,'Segoe UI';color:#fff6df;white-space:nowrap}
+.enemyTrack{height:6px;background:#060709;border-block:1px solid #805a47}
+#enemyFill{display:block;width:100%;height:100%;background:linear-gradient(#ff9f68,#d73826);transform-origin:left;transition:transform 90ms ease-out}
+#opponent.danger #enemyHP{color:#ff826b}
+@media(max-width:760px){
+ #game .hunt{max-width:89vw}
+ #hud #opponent{transform-origin:right center;transform:scale(.76);right:5px}
+ #hud #telemetry{font-size:11px}
+ #game .hunt .beastPic{display:none}
+}
+@media(max-height:530px){#game .hunt:nth-child(n+3){display:none}#hud #opponent{top:34%;transform-origin:top right;transform:scale(.72)}}
+.touch #hud #opponent{right:var(--tr);top:33%;transform:scale(.61);transform-origin:right top}
+@media(max-width:510px){#game .hunt small{display:none}#hud #opponent{top:42%;transform:scale(.64)}}
+
+/* TAB: one line for the user, a second for guild and form, optional staff ribbon. */
+#shade #dialog:has(#partyBoard){width:min(96vw,510px);padding:11px 14px 15px;background:linear-gradient(125deg,#291c17f2,#100e10f0);border:1px solid #b58552}
+#shade #dialog:has(#partyBoard[data-cols="2"]){width:min(96vw,884px)}
+#shade #dialog:has(#partyBoard[data-cols="3"]){width:min(96vw,1320px)}
+#dialog:has(#partyBoard) h2{font:22px Karayel,Georgia;letter-spacing:1.4px}
+#partyBoard #onlineList{overflow-x:hidden;scrollbar-gutter:stable;overscroll-behavior:contain}
+#partyBoard #onlineList .memberRow{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:7px;padding:6px;min-width:0;box-shadow:inset 2px 0 color-mix(in srgb,var(--role) 52%,transparent)}
+#partyBoard .memberName b{font:600 15px/1.22 'Segoe UI',sans-serif;color:var(--role)}
+#partyBoard .memberName small{font:12px 'Segoe UI',sans-serif;white-space:nowrap;color:#d7bfa1}
+#partyBoard .memberName{display:flex;flex-direction:column;min-width:0}
+#partyBoard .staffBadge{order:-1;display:block;color:var(--role);font:700 10px/1.2 'Segoe UI';text-transform:uppercase;letter-spacing:1px;background:none;border:0;padding:0}
+#partyBoard .memberLevel{min-width:63px}
+#partyBoard .memberLevel span{min-width:60px;font-size:12px;letter-spacing:0;padding:2px 5px}
+#partyBoard .memberLevel small{font-size:10px}
+#partyBoard .memberRow strong{grid-column:3;font-size:10px;letter-spacing:0;color:#ffc680;white-space:nowrap}
+#partyBoard .memberRow .memberLevel{grid-column:4}
+#partyBoard .memberRow .beastPic{width:36px}
+#partyBoard .memberRow.localMember{background:linear-gradient(90deg,#8b452e85,#52351e65);border-bottom-color:var(--role)}
+@media(max-width:1180px){#partyBoard[data-cols="3"]{--cols:2!important}}
+@media(max-width:775px){#partyBoard[data-cols]{--cols:1!important}}
+@media(max-width:445px){
+ #partyBoard #onlineList .memberRow{gap:4px;padding:4px;grid-template-columns:30px minmax(0,1fr) 0 57px}
+ #partyBoard .memberRow strong{display:none}
+ #partyBoard .memberRow .beastPic{width:29px}
+ #partyBoard .memberName b{font-size:13px}
+ #partyBoard .memberRow .memberLevel{min-width:0;width:100%;max-width:57px;overflow:hidden}
+ #partyBoard .memberRow .memberLevel span{min-width:0;width:100%;padding:2px 3px;font-size:11px}
+ #partyBoard .memberRow .memberLevel small{white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:9px}
+}
+#shade #dialog:has(#adminBox){width:min(935px,94vw)}
+#adminBox .staffTools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0 9px}
+#adminBox .staffTools h3{margin:0 auto 0 0;white-space:nowrap}
+#adminBox .staffTools :is(input,select){box-sizing:border-box;min-width:0;width:155px;max-width:100%;padding:8px 10px;font:14px 'Segoe UI';color:#f7dcab;background:#130e0b;border:1px solid #8b643d;outline-color:#eaba6f}
+#adminBox #staffList>div{padding:9px;gap:5px;background:linear-gradient(90deg,#502f1b50,transparent)}
+#adminBox #staffList b{min-width:124px;font:600 16px 'Segoe UI'}
+#adminBox #staffList>div[data-rank="1"] b{color:#77ecbf}
+#adminBox #staffList>div[data-rank="2"] b{color:#ffbc62}
+#adminBox #staffList button{font-size:13px}
+#adminBox button[data-confirm],#adminBox #staffList .penalty{background:linear-gradient(#752c20,#491712);color:#ffcfba}
+#adminBox #staffList [data-do^="staff:gift"]{color:#ffe190}
+#adminBox #staffList [data-do^="staff:unmute"]{color:#86efae}
+#adminBox #staffEmpty{font:14px 'Segoe UI';padding:16px 14px;color:#d8bea3;background:#100b0a77}
+#adminBox :is(#staffList,#staffList>div)[hidden],#opponent[hidden]{display:none!important}
+#adminBox .flightRow{padding:10px;background:#54351d59}
+@media(max-width:575px){#adminBox .staffTools h3,#adminBox #staffList b{flex-basis:100%}#adminBox .staffTools :is(input,select){flex:1}}
+
+#hud #combatTimer:not([hidden]){display:flex;align-items:center;position:absolute;right:20px;bottom:23px;color:#ffe7ca;font:600 15px Karayel,Arial;letter-spacing:.4px;padding:7px 12px;gap:9px;background:linear-gradient(100deg,#190f10ef,#451f19e3);border-right:3px solid #f19365;border-block:1px solid #b66b44;clip-path:polygon(9px 0,100% 0,100% 100%,9px 100%,0 calc(100% - 8px),0 8px)}
+#combatTimer i,#combatTimer svg{width:20px;height:20px;color:#ffb78f}
+#combatTimer b{font:700 14px Consolas,monospace;color:#ffc479}
+#bagCount:empty{display:none}
+@media(max-width:940px){#hud #combatTimer:not([hidden]){bottom:88px;right:10px;font-size:13px;padding:5px 9px}}
+.touch #hud #combatTimer:not([hidden]){right:var(--tr);bottom:var(--tb);padding:3px 8px;gap:4px}
+.touch #combatTimer span{display:none}
+#dialog .inkGrid .card .art.ink{width:clamp(64px,10vw,112px)}

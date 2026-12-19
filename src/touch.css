@@ -1,0 +1,176 @@
+#preparing{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at center,#2b201a,#090908 70%);text-align:center}
+/* Compile both full-screen injury layers under the opaque loading screen.
+   The first impact then only has to animate opacity. */
+#medalPreview{position:absolute;right:1px;top:1px;opacity:.01;pointer-events:none}
+#medalPreview .hunt{animation:none}
+#game:has(#medalPreview) :is(#damage,#wounded),#game:has(#medalPreview) #wounded::after{opacity:.015!important;transition:none!important}
+#preparing i{width:54px;color:#edb664}
+#preparing strong,#preparing small{display:block;font:38px Karayel,Georgia;color:#ffeabc;letter-spacing:4px;text-transform:uppercase}
+#preparing small{font-size:14px;letter-spacing:1px;text-transform:none;margin-top:10px}
+#preparing small:after{content:'';display:block;height:2px;margin:18px 0;background:linear-gradient(90deg,transparent,#f1b764,transparent);animation:loading 1s ease-in-out infinite alternate}
+@keyframes loading{from{transform:scaleX(.25);opacity:.4}to{transform:scaleX(1);opacity:1}}
+
+.touch{--tl:max(12px,env(safe-area-inset-left));--tr:max(12px,env(safe-area-inset-right));--tt:max(6px,env(safe-area-inset-top));--tb:max(9px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.touch body,.touch #game,.touch #lobby,.touch #shade{height:100dvh}
+.touch #game,.touch #world,.touch #slots,.touch #figure,.touch #touchPad{touch-action:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.touch :is(button,a){touch-action:manipulation}
+.touch #world{cursor:default}
+.touch #touchPad{position:absolute;inset:var(--tt) var(--tr) var(--tb) var(--tl);pointer-events:none;--u:clamp(44px,min(7.1vw,14dvh),68px);--ring:#d9ac6c;--w:calc(3.56 * var(--u));font:14px Karayel,Arial}
+.touch #touchPad button,.touch #stick{touch-action:none;pointer-events:auto;cursor:pointer;position:absolute;margin:0;padding:0;display:flex;flex-direction:column;gap:0;justify-content:center;align-items:center;color:#fff1d5;text-shadow:0 1px 2px #000;border-radius:50%;background:radial-gradient(circle at 50% 8%,#43332c99,#151316c7 65%,#100f11db);border:1px solid #eec281a6;box-shadow:0 2px 5px #0005,inset 0 0 0 2px #100e0e7d,inset 0 0 14px #e0ab4720;transition:box-shadow .08s,color .08s;width:var(--u);height:var(--u)}
+#touchPad :is(span,svg,b){pointer-events:none}
+#touchPad button svg{width:calc(.44 * var(--u));max-height:53%;filter:drop-shadow(0 2px 1px #120a05)}
+#touchPad button span:not(:empty){font:clamp(10px,calc(.215 * var(--u)),14px)/1.05 Karayel,Arial;white-space:nowrap}
+.touch #touchPad :is(button.held,button.engaged,button:active){transform:none;color:#fff4c5;border-color:#ffde9f;box-shadow:0 0 12px #ee921b88,inset 0 0 17px #eba245b5}
+.touch #touchTools{position:absolute;top:0;left:50%;transform:translateX(-50%);display:flex;padding:0 5px;border-block:1px solid #c5985dae;gap:2px;background:linear-gradient(180deg,#2b211bd6,#100d0ec9);clip-path:polygon(5% 0,95% 0,100% 25%,100% 75%,95% 100%,5% 100%,0 75%,0 25%)}
+.touch #touchTools button{position:relative;border:0;border-radius:0;background:none;box-shadow:none;width:clamp(40px,5vw,50px);height:clamp(38px,9.4dvh,46px)}
+.touch #touchTools button+button:before{position:absolute;left:-1px;width:1px;height:53%;background:#cea76950;content:''}
+#touchTools button svg{width:21px}
+#touchMove,#touchActions{position:absolute;bottom:0;width:var(--w);height:var(--w)}
+#touchActions{right:0}
+#touchMove{left:0}
+.touch #stick{width:calc(2.42 * var(--u));height:calc(2.42 * var(--u));left:calc(.24 * var(--u));bottom:calc(.22 * var(--u));background:radial-gradient(circle,#16111375,#0c0b0b50 60%,#16121093);border:1px solid #edc07f8a;box-shadow:inset 0 0 0 5px #140d0c34,inset 0 0 0 6px #f7cc7b4d,0 2px 6px #0003}
+#stick:before,#stick:after{content:'';position:absolute;width:86%;height:86%;background:#f8ddb0bd;clip-path:polygon(50% 0,56% 7%,50% 5%,44% 7%,50% 0,50% 100%,56% 93%,50% 95%,44% 93%,50% 100%)}
+#stick:after{transform:rotate(90deg)}
+#stick i{width:42%;aspect-ratio:1;border:1px solid #efc081;border-radius:50%;background:radial-gradient(ellipse at 45% 18%,#6a5847a8,#211a1ad6 70%);box-shadow:inset 0 0 0 3px #1f151160,inset 0 0 0 4px #b88f5473,0 3px 8px #0006}
+#stick.held i{border-color:#ffe2ae;background:radial-gradient(circle,#966033e0,#372619ca)}
+#moveExtras{position:absolute;bottom:calc(2.83 * var(--u));left:0;display:flex;gap:6px}
+.touch #moveExtras button{position:relative;width:calc(.83 * var(--u));height:calc(.83 * var(--u));min-width:40px;min-height:40px}
+#touchPad [data-pad=jump]{top:0;right:0}
+#touchPad [data-pad=power]{top:0;right:39%}
+#touchPad [data-pad=roll]{bottom:36%;left:0}
+#touchPad [data-pad=roar]{bottom:2%;left:21%}
+#touchPad [data-pad=form]{bottom:0;right:9%}
+.touch #touchPad [data-pad=sword]{right:9%;bottom:31%;width:calc(1.36 * var(--u));height:calc(1.36 * var(--u));border:2px solid #e6b474;background:radial-gradient(ellipse at 50% 85%,#aa4716bd,#442015d9 62%,#241417de);box-shadow:inset 0 0 0 3px #140d0d7d,inset 0 0 0 4px #efa85483,0 2px 7px #110c09a8}
+#touchPad [data-pad=sword] svg{width:54%}
+.touch #touchPad #nextPower{top:calc(-.83 * var(--u));right:0;width:max-content;max-width:100%;height:clamp(34px,calc(.7 * var(--u)),44px);padding:0 12px;flex-direction:row;gap:10px;border-radius:5px;border-color:#b59364}
+.touch #nextPower span:not(:empty){overflow:hidden;text-overflow:ellipsis;font-size:13px}
+#nextPower b{color:#ffbd68;font:24px Georgia;line-height:1}
+#touchPad:not([data-form=wolf]) :is([data-pad=roll],[data-pad=roar],[data-pad=gallop]){display:none}
+.touch #touchPad[data-form=hall] [data-pad=power]{width:calc(1.16 * var(--u));height:calc(1.16 * var(--u));border-color:#ffcf84;background:radial-gradient(circle,#94611d,#36220ce0)}
+.touch #touchPad[data-form=hall] [data-pad=sword]{opacity:.72}
+.touch #game:has(#message:not([hidden])) #touchPad,.touch body:has(#shade:not([hidden])) #touchPad{visibility:hidden}
+.touch #hud .hp{zoom:1;transform-origin:top left;transform:scale(.59);left:var(--tl);top:var(--tt);bottom:auto}
+.touch #crest{top:91px}
+.touch #fury b span{display:none}
+.touch #who{max-width:139px}
+.touch #hud #stats{zoom:1;transform:scale(.76);transform-origin:top right;top:var(--tt);right:var(--tr);font-size:14px;padding-inline:9px}
+.touch #hud #slots{zoom:1;transform:translateX(-50%);left:50%;right:auto;bottom:var(--tb);gap:2px;padding:3px}
+.touch #hud #slots>div{width:clamp(36px,5.3vw,53px);touch-action:none}
+.touch #hud #slots b{display:none}
+.touch #hud #slots .healCount{font-size:12px}
+.touch #hud #prompt{bottom:auto;top:calc(var(--tt) + 53px);font-size:12px;max-width:46vw;padding:6px 12px}
+.touch #hud #skillCue{top:calc(var(--tt) + 53px);max-width:min(46vw,375px);font-size:12px;gap:7px}
+.touch #skillCue b{font-size:13px}
+.touch #hud #chatBox{top:calc(var(--tt) + 64px);left:var(--tl);width:min(30vw,310px);font-size:12px}
+.touch #chatLog{max-height:min(16dvh,90px);overflow:hidden}
+.touch #game #hud #chatBox:focus-within{top:var(--tt)!important;width:min(85vw,525px);background:#110b0ad9;z-index:3}
+.touch #game #message{padding-right:44px;font-size:16px}
+#endChat{position:absolute;right:0;bottom:0;width:40px;height:38px;color:#f8d6a6;pointer-events:auto;z-index:4}
+.touch #game #hud #feed{top:calc(var(--tt) + 48px);right:var(--tr);zoom:1;transform:scale(.7);transform-origin:top right}
+.touch #feed .hunt:nth-child(n+3){display:none}
+.touch #hud:has(#roundClock:not([hidden])) #stats{top:var(--tt)}
+.touch #hud:has(#roundClock:not([hidden])) #chatBox{width:min(30vw,310px,calc(50vw - 132px - var(--tl)));top:calc(var(--tt) + 64px)}
+.touch #hud #roundClock{top:calc(var(--tt) + 47px);transform:translateX(-50%) scale(.73);transform-origin:top center}
+.touch #hud:has(#roundClock:not([hidden])) :is(#skillCue,#prompt){top:calc(var(--tt) + 99px)}
+.touch #toast{pointer-events:none;font-size:13px;bottom:23%;max-width:60vw}
+.touch #dialog{overscroll-behavior:contain;max-height:calc(100dvh - var(--tt) - var(--tb));max-width:calc(100vw - var(--tr) - var(--tl));-webkit-overflow-scrolling:touch}
+.touch #shade{padding:var(--tt) var(--tr) var(--tb) var(--tl);backdrop-filter:none}
+.touch #dialog>.close{z-index:6;min-width:40px;min-height:40px}
+.touchMore{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.touch #itemLore,.touch #lobby .kicker{display:none!important}
+.touch #lobby header{padding-inline:var(--tl) var(--tr)}
+.touch #lobby input{font-size:16px}
+@media(max-width:720px){
+ .touch #game #hud #stats{transform:scale(.66)}
+ .touch #game #hud .hp{transform:scale(.51)}
+ .touch #game #hud #slots>div{width:34px}
+ .touch #touchTools{left:48%}
+}
+@media(max-width:635px) and (min-height:461px),(orientation:portrait){
+ .touch #touchTools{top:50px;left:50%}
+ .touch #touchTools button{width:45px;height:40px}
+ .touch #touchPad{--u:clamp(44px,12vw,63px)}
+ .touch #touchMove,.touch #touchActions{bottom:66px}
+ .touch #touchMove{left:0}
+ .touch #moveExtras{display:grid;grid-template-columns:repeat(2,1fr);bottom:calc(2.9 * var(--u))}
+ .touch #game #hud #slots>div{width:clamp(41px,13vw,54px)}
+ .touch #hud #skillCue,.touch #hud #prompt{top:calc(var(--tt) + 103px);max-width:90vw}
+ .touch #game #hud #feed,.touch #game #hud #chatBox{top:calc(var(--tt) + 112px)}
+ .touch #game #hud:has(#roundClock:not([hidden])) :is(#feed,#chatBox){top:calc(var(--tt) + 158px)}
+ .touch #game #hud:has(#skillCue:not([hidden]),#prompt:not(:empty)) :is(#feed,#chatBox){top:calc(var(--tt) + 190px)}
+ .touch #game #hud:has(#roundClock:not([hidden])):has(#skillCue:not([hidden]),#prompt:not(:empty)) :is(#feed,#chatBox){top:calc(var(--tt) + 237px)}
+ .touch #hud #roundClock{top:calc(var(--tt) + 98px)}
+ .touch #hud:has(#roundClock:not([hidden])) #chatBox{width:45vw}
+ .touch #hud:has(#roundClock:not([hidden])) :is(#skillCue,#prompt){top:calc(var(--tt) + 150px)}
+ .touch #game #hud .hp{transform:scale(.48)}
+ .touch #game #hud #stats{transform:scale(.61)}
+ .touch #hud #stats #debugTag{display:none}
+ .touch #touchTools{gap:6px}
+}
+@media(max-height:460px) and (orientation:landscape){
+ .touch #touchPad{--u:clamp(41px,12.6dvh,57px)}
+ .touch #game #touchMove,.touch #game #touchActions{bottom:0}
+ .touch #moveExtras{display:flex}
+ .touch #touchTools{top:0}
+ .touch #game #hud #slots>div{width:clamp(31px,5.45vw,46px)}
+ .touch #hud #chatBox{top:calc(var(--tt) + 64px)}
+ .touch #game #hud #skillCue,.touch #game #hud #prompt{top:calc(var(--tt) + 49px);max-width:44vw}
+ .touch #lobby main{top:54%;width:min(52vw,83dvh);left:6%;transform:translateY(-50%)}
+ .touch #lobby #start{width:90%;margin-top:8px}
+ .touch #lobby header{height:48px}
+ .touch #lobby footer{display:none}
+ .touch #lobby #mode{font-size:12px}
+ .touch #lobby .username{height:34px}
+ .touch #lobby #play{min-height:42px;margin-top:6px}
+}
+
+
+@media(max-width:635px) and (orientation:landscape){
+ .touch #touchTools{left:50%;gap:1px}
+ .touch #touchTools button{width:38px;height:36px}
+ .touch #game #hud #stats{transform:scale(.52)}
+ .touch #game #hud .hp{transform:scale(.45)}
+ .touch #hud #stats #debugTag{display:none}
+ .touch #game #hud #chatBox,.touch #game #hud #feed{top:calc(var(--tt) + 49px)}
+ .touch #game #hud:has(#roundClock:not([hidden])) #chatBox{width:min(25vw,calc(50vw - 128px - var(--tl)));top:calc(var(--tt) + 50px)}
+ .touch #game #hud #roundClock{top:calc(var(--tt) + 44px)}
+}
+.touch #shade:has(#partyBoard){pointer-events:auto;padding-top:var(--tt);background:#10080555}
+.touch #dialog:has(#partyBoard)>.close,.touch #dialog:has(#danceMenu)>.close{display:flex;top:4px;right:5px}
+.touch #dialog:has(#partyBoard)>h2{padding:6px 0}
+.touch #dialog:has(#partyBoard){pointer-events:auto}
+.touch #dialog:has(#partyBoard) #onlineList{max-height:calc(88dvh - 60px)}
+.touch #dialog .opt{min-height:43px}
+@media(orientation:landscape) and (max-height:500px){
+ .touch #dialog:has(.touchMore){position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+ .touch #dialog:has(.touchMore)>:is(h2,.cta,.touchMore){grid-column:1/-1}
+ .touch #dialog:has(.touchMore) :is(button.opt,.cta){margin:0;padding:7px 10px;font-size:14px;height:auto;min-height:39px}
+ .touch #dialog:has(.touchMore) .touchMore{grid-template-columns:repeat(4,1fr);gap:5px}
+ .touch #dialog:has(.touchMore) h2{padding-bottom:6px;margin:0}
+ .touch #dialog:has(.touchMore)>.close{position:absolute;top:9px;right:11px}
+ .touch #dialog:has(#pack){width:min(94vw,700px);padding:10px 15px}
+ .touch #dialog:has(#pack) h2{font-size:20px;margin-bottom:4px;padding-bottom:4px}
+ .touch #pack .kit{grid-template-columns:32% 1fr}
+ .touch #pack .locker .cell{height:clamp(36px,10.8dvh,53px)}
+ .touch #pack .locker .cell .art{width:auto;height:100%;max-width:100%;margin:auto}
+ .touch #pack .mirror #figure{width:min(100%,43dvh)}
+ .touch #pack .mirror .wearTabs{margin:0}
+ .touch #pack .plateSlots button{width:34px}
+ .touch #pack h3{font-size:16px;margin:3px 0}
+}
+
+#touchReturn{position:absolute;top:12px;left:50%;transform:translateX(-50%);border:1px solid #ba8858;background:#180e0dd9;color:#ffdeae;border-radius:6px;width:46px;height:38px;font-size:21px}
+.touch #message{pointer-events:auto}
+.touch #dialog .lessonTabs{display:flex;overflow-x:auto;padding:3px 0;scrollbar-width:thin;gap:4px}
+.touch #dialog .lessonTabs button{min-width:max-content;padding-inline:12px}
+.touch #dialog .lesson h3{overflow-wrap:anywhere}
+.touch #dialog .lessons kbd{white-space:normal}
+@media(max-width:370px){
+ .touch #game #hud .hp{transform:scale(.45)}
+ .touch #game #hud #stats{transform:scale(.56)}
+ .touch #game #hud #slots>div{width:clamp(38px,12vw,44px)}
+}
+@media(max-width:340px){
+ .touch #game #hud #stats #bagCount{display:none}
+ .touch #game #hud #stats{transform:scale(.55)}
+}

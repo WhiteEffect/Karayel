@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Karayel • Kurt Arenası</title><style>/*style*/</style></head>
+<body>
+<div id="lobby">
+<div class="embers"></div>
+<header>
+<svg class="emblem" viewBox="0 0 80 80" fill="#ff852c"><path id="half" d="M40 74 31 67 30 60 19 55 22 50 6 43 14 37 6 10 27 19 40 14 40 45 34 28 20 25 14 20 22 36 14 42 26 42 34 56 40 57 40 61 35 63 40 69Z M21 34 32 38 35 46 26 41Z"/><use href="#half" transform="translate(80 0) scale(-1 1)"/></svg>
+<nav><button class="active" data-tab="home"><i data-i="home"></i>Lobi</button><button data-tab="lore"><i data-i="users"></i>Hikâye</button><button data-tab="gear"><i data-i="swords"></i>Ekipman</button><button data-tab="help"><i data-i="book"></i>Nasıl oynanır?</button></nav>
+<div class="tools"><span class="balance"><i data-i="gold"></i><b id="coins">0</b></span><button id="sound" title="Ses" aria-label="Ses"></button><button id="settings" title="Ayarlar" aria-label="Ayarlar"><i data-i="cog"></i></button></div>
+</header>
+<main>
+<div class="title">
+<!--brand-->
+<div class="sub"><span></span>KURT ARENASI<span></span></div>
+</div>
+<section id="start">
+<label class="username"><i data-i="user"></i><input id="name" placeholder="Oyuncu adını gir" autocomplete="off" maxlength="16" aria-label="Oyuncu adı"><i data-i="pen"></i></label>
+<button id="play"><i data-i="swords"></i><span>Arenaya gir</span><i data-i="arrow"></i></button>
+<button id="mode"><span class="dot"></span><span id="modeText">Tek başına oyna</span><i data-i="down"></i></button>
+</section>
+</main>
+<footer><div class="kicker"><i data-i="claw"></i>İnsan olarak başla　·　F ile dönüş</div>
+<div class="location"><i data-i="pin"></i><div><small>HARİTA</small>Karayel Taş Ocağı</div></div></footer>
+</div>
+<div id="game" hidden>
+<canvas id="world"></canvas><div id="wounded" aria-hidden="true"></div><div id="damage"></div><canvas id="lensDrops" hidden aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas>
+<div id="hud">
+<div id="arenaAlert" role="status" aria-live="polite" hidden></div>
+<div id="wallMeter" role="meter" aria-label="Duvar tutuşu" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+ <div id="combatTimer" hidden role="timer" aria-label="Savaş süresi"><i data-i="swords"></i><span>Savaş</span><b></b></div>
+<pre id="telemetry" hidden aria-label="Sistem bilgileri"></pre>
+<aside id="opponent" hidden aria-label="Hedef oyuncu">
+ <canvas id="enemyPic" class="beastPic" width="112" height="112" aria-hidden="true"></canvas>
+ <div class="enemyInfo"><small id="enemyRole"></small><b id="enemyName"></b><div class="enemyTrack"><i id="enemyFill"></i></div></div>
+ <strong id="enemyHP"></strong>
+</aside>
+<div id="roundClock" hidden></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <linearGradient id="electrum" x2=".22" y2="1"><stop stop-color="#fff3cf"/><stop offset=".2" stop-color="#c89651"/><stop offset=".42" stop-color="#513322"/><stop offset=".53" stop-color="#e5b96e"/><stop offset=".78" stop-color="#835734"/><stop offset="1" stop-color="#fee3a2"/></linearGradient>
+  <linearGradient id="nickel" x2="0" y2="1"><stop stop-color="#d5dee2"/><stop offset=".14" stop-color="#414e57"/><stop offset=".36" stop-color="#161d24"/><stop offset=".8" stop-color="#090d12"/><stop offset="1" stop-color="#72838e"/></linearGradient>
+  <linearGradient id="steelPlate" x2=".22" y2="1"><stop stop-color="#39434e"/><stop offset=".42" stop-color="#17232d"/><stop offset="1" stop-color="#080d12"/></linearGradient>
+  <linearGradient id="emboss" x2=".23" y2="1"><stop stop-color="#fff9d8"/><stop offset=".55" stop-color="#ffcf82"/><stop offset="1" stop-color="#cd883d"/></linearGradient>
+ </defs>
+</svg>
+<div class="hp"><div id="crest" hidden></div>
+ <svg class="frame" viewBox="0 0 344 102" aria-hidden="true">
+  <path fill="#04080c" stroke="#000b" stroke-width="3" d="M8 28 28 8H78L91 19H321L342 39 325 75H301L289 87H85L72 99H35L8 78Z"/>
+  <path fill="url(#nickel)" d="M52 19H321L342 39 325 75H303L288 87H51Z"/>
+  <path fill="url(#steelPlate)" stroke="#000" d="M48 22H320L337 40 321 71H302L287 84H48Z"/>
+  <path fill="url(#electrum)" d="M81 16H203L207 20H81ZM240 84H284L299 72H322L337 41 321 22H281L277 19H322L341 40 324 74H303L287 87H236Z"/>
+  <path stroke="#d8e0e3" stroke-opacity=".22" d="M104 25H301M95 81H277"/>
+  <path fill="url(#electrum)" d="M2 30 28 4H77L103 30V74L76 99H29L2 74Z"/>
+  <path fill="url(#nickel)" stroke="#17150e" stroke-width="2" d="M6 31 30 8H75L99 31V72L74 95H31L6 72Z"/>
+  <path fill="#0b1015" stroke="url(#electrum)" d="M10 32 32 11H73L95 33V70L72 91H33L10 70Z"/>
+  <path fill="url(#electrum)" d="M0 45 5 37 7 53 5 65 0 57ZM105 44 101 38 98 54 101 65 105 57ZM41 93H63L52 102Z"/>
+  <g fill="#0d1218" stroke="#798084" stroke-width=".8"><circle cx="19" cy="23" r="2.1"/><circle cx="86" cy="23" r="2.1"/><circle cx="19" cy="79" r="2.1"/><circle cx="86" cy="79" r="2.1"/><circle cx="323" cy="34" r="2.1"/></g>
+ </svg>
+ <canvas id="face" width="192" height="192" aria-label="Karakter portresi"></canvas>
+ <strong id="who"></strong>
+ <span id="health"><svg viewBox="0 0 32 30" aria-hidden="true">
+  <path d="M16 28 3 15Q-2 9 3 4Q9 -1 16 5Q23 -1 29 4Q34 9 29 15Z" fill="#9c1027" stroke="#250816" stroke-width="2"/>
+  <path d="M16 24 3 12 4 5 11 3 16 7 21 3 28 5 29 12Z" fill="#ff414b"/>
+  <path d="M16 24V8L21 4 28 6 27 13Z" fill="#e41e34"/><path d="M5 11 6 6 11 5 13 7 8 8Z" fill="#ffcec7"/>
+ </svg><b id="hpNumber"></b></span>
+ <div id="fury" aria-label="Kurt gücü" hidden><div><i></i></div></div>
+</div>
+<div id="chatBox">
+ <div id="chatLog" role="log" aria-live="polite"></div>
+ <button id="endChat" hidden aria-label="Sohbeti kapat">×</button><input enterkeyhint="send" id="message" type="text" aria-label="Sohbet mesajı" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Mesaj yaz…" hidden>
+</div>
+<span id="zone" hidden></span><div id="stats">
+ <div id="huntStats"><span class="streakCount" id="streakCount" hidden></span><b class="wanted" id="bountyCount" hidden></b></div>
+ <div id="counters"><b id="fps">— FPS</b><b id="cps">0 CPS</b><small id="debugTag" hidden>DEBUG　∞</small>
+ <i id="goldIcon"></i><b id="coinCount"></b><span id="bagCount"></span></div>
+</div>
+<div id="cross"></div><div id="minebar"><div></div></div>
+<div id="skillCue" hidden role="status"></div><div id="prompt"></div><div id="slots"></div><div id="feed"></div>
+<canvas id="atlas" width="800" height="892" aria-label="Alt kutu maden haritası" hidden></canvas><div id="dead" hidden></div>
+</div>
+<div id="touchPad" hidden></div><button id="touchReturn" type="button" aria-label="Oyun menüsü" hidden>☰</button>
+</div>
+<div id="shade" hidden><section id="dialog" role="dialog" aria-modal="true"></section><aside id="itemLore" role="tooltip" hidden></aside></div>
+<div id="preparing" hidden role="status"><div><i data-i="claw"></i><strong>Karayel</strong><small>Arena hazırlanıyor…</small></div></div>
+<div id="toast" hidden></div>
+<script>/*app*/</script></body></html>
