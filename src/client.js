@@ -177,8 +177,17 @@ function close(){
 function mode(){ cfg.online=online;if(!data().owned.includes(cfg.kind))cfg.kind=3;lobby(); $('modeText').textContent=(online?'Çok oyunculu':'Tek başına oyna')+(debug?' · DEBUG':'') }
 document.fonts.load('32px Karayel')
 let publicLogin,room
+const siteTrial=!!document.querySelector('meta[name="karayel-site-trial"]')&&!hosted
+if(siteTrial){
+ online=false
+ cfg.bots=0
+ $('mode').hidden=true
+ $('name').value='Deneme'
+ $('name').readOnly=true
+}
 if(inPublicRoom)online=true
 mode();lobby()
+if(siteTrial)queueMicrotask(()=>$('play').click())
 if(inPublicRoom){
  window.karayelFinish=()=>{
   const pending=room?.close()
@@ -251,6 +260,7 @@ document.addEventListener('click',e=>{
  if(key==='home'){close();keys.push('home')}
  if(key==='heal'&&playing){close();keys.push('heal');return}
  if(key==='bots'){
+  if(siteTrial)return
   cfg.bots=((cfg.bots??3)+1)%7
   if(playing&&!online)setBots(w,cfg.bots)
   save();open('settings');return
@@ -268,7 +278,7 @@ document.addEventListener('click',e=>{
  if(key==='online'&&location.protocol==='file:'){
   modal('Ağ oyunu','<p>WOLF-BASLAT.cmd ile sunucuyu başlat. Arkadaşların aynı ağdan bağlanmak için sunucu penceresindeki adresi kullanabilir.</p><a class="opt" style="display:block;text-align:center" href="http://localhost:3030/">Yerel sunucuya git</a>');return
  }
- if(!hosted&&(key==='local'||key==='online')){online=key==='online';mode();close()}
+ if(!hosted&&!siteTrial&&(key==='local'||key==='online')){online=key==='online';mode();close()}
  if(key==='open'){
   if(b.disabled)return
   b.disabled=true;keys.push(key)

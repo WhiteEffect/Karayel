@@ -24,6 +24,8 @@ Alp ile madene in. Beş blok kırdığında ilk sezon puanını alırsın. Yakla
 
 Oyun geliştirme aşamasında. Herkese açık çok oyunculu sunucunun açılışı [duyurularda](https://karayel.m-tr.com/#/duyurular) paylaşılacak. Yeni sürümlerin notlarını bu depodan ve [oyun sitesinden](https://karayel.m-tr.com/#/notlar) takip edebilirsin.
 
+Kapalı test için davet aldıysan [Oyna](https://karayel.m-tr.com/#/oyna) bölümünü aç. Tek kişilik denemede ilerleme oturum sonunda sıfırlanır. Davet anahtarını yalnızca resmî Karayel sayfasında kullan. Hata raporlarına anahtarlarını veya giriş bilgilerini ekleme.
+
 Hata bildirirken oynadığın sürümü, cihazını ve hatayı tekrarlamak için izlediğin adımları ekle. Hesap bilgilerini veya güvenlik açıklarını herkese açık yazma. Özel bildirimler için [destek bölümünü](https://karayel.m-tr.com/support) kullan.
 
 ## İstemci kodunu incele
@@ -39,6 +41,8 @@ Karayel'in [tarayıcı kodu](src/) inceleme amacıyla yayımlanıyor. Aşağıda
 | Kapalı test | [Oda bağlantısı](src/public-room.js) ve [sürüm doğrulama](src/room-loader.js) |
 
 Bu kod, özgün görseller, modeller, sesler ve sunucu bileşenleri olmadan tam oynanabilir paket oluşturmaz. Kapalı test istemcisi ayrı bir dalda şifrelenmiş olarak dağıtılır. Test davetleri, hesap bilgileri ve sunucu anahtarları bu depoda paylaşılmaz.
+
+[Oda başlatıcısı](launcher/Baslatici.html) imzalı sürüm kaydını okur. İstemci paketi indirilir ve bütünlüğü denetlenir. Daha yeni bir sürüm hazırlandığında oyuncuya kapanıştan 15 saniye önce haber verilir. Tanıtım sayfasındaki düzenlemeler, oyun sürümünü değiştirmez.
 
 ## Kullanım hakları
 

@@ -1,5 +1,12 @@
 # Karayel sürüm notları
 
+## 0.12.1 · Kapalı deneme
+
+2026-12-19
+
+- **Davetli giriş** — Tek kişilik deneme arenası botsuz açılır. Antrenman ilerlemesi oturum sonunda silinir ve sezon sıralamasına eklenmez.
+- **Güncelleme** — Başlatıcı yeni sürümün imzasını ve paketini doğrular. Güncelleme hazır olduğunda kapanmadan 15 saniye önce haber verir.
+
 ## 0.12.0 · Duvar avı
 
 2026-12-19
