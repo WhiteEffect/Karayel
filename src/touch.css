@@ -5,6 +5,8 @@
 #medalPreview .hunt{animation:none}
 #game:has(#medalPreview) :is(#damage,#wounded),#game:has(#medalPreview) #wounded::after{opacity:.015!important;transition:none!important}
 #preparing i{width:54px;color:#edb664}
+#fury.instinct:after{content:'R · İçgüdü';position:absolute;top:11px;left:0;color:#ffda92;font:14px Karayel,Arial,sans-serif;white-space:nowrap;text-shadow:0 1px 4px #000}
+.touch #fury.instinct:after{content:none}
 #preparing strong,#preparing small{display:block;font:38px Karayel,Georgia;color:#ffeabc;letter-spacing:4px;text-transform:uppercase}
 #preparing small{font-size:14px;letter-spacing:1px;text-transform:none;margin-top:10px}
 #preparing small:after{content:'';display:block;height:2px;margin:18px 0;background:linear-gradient(90deg,transparent,#f1b764,transparent);animation:loading 1s ease-in-out infinite alternate}

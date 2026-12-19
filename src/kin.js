@@ -6,7 +6,7 @@ export const companion=[4,3,5,0,2,6,1,7,8,9,10,11,12,13,14,15]
 export const people=[
  {name:'Alp',ability:'Kılıç +3 hasar',blade:3},
  {name:'Selin',ability:'Kazma %20 hızlı',mine:1.2},
- {name:'Sarp',ability:'Takla 0,6 sn erken hazır'},
+ {name:'Sarp',ability:'Çelik formunda takla yerine yere çakılır'},
  {name:'Derya',ability:'İnsan formunda %10 hızlı koşar',speed:5.94},
  {name:'Boran',ability:'İnsan formunda +15 azami can',hp:125},
  {name:'Lal',ability:'Kılıç isabetinde 3 can yeniler',siphon:3},

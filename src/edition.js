@@ -2,6 +2,14 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.4',date:'2026-12-19',title:'Kesintisiz koşu',
+  changes:[
+   ['Hareket','Dört ayak koşusunun süre sınırı kalktı. G ile durup hemen yeniden koşabilirsin. Takla güç harcamıyor.'],
+   ['İçgüdü','Gücün tam dolduğunda Tıfıl ile R’ye bas. Mobilde kükreme düğmesini kullan. Kurt güçlerinin ayrı bekleme sayaçları kaldırıldı.'],
+   ['Odaya giriş','Davet doğrulandıktan sonra doğrudan oyun yüklenir. Bir dakika hareketsiz kalan oyuncu savaş veya düello bitince sığınağa döner.']
+  ]
+ },
+ {
   version:'0.12.3',date:'2026-12-19',title:'İlk koşu',
   changes:[
    ['Dört ayak koşusu','Kurt formunda iki kez W’ye veya bir kez G’ye bas. İlk oyunda ve eski hesaplarda XP gerekmiyor.'],

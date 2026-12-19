@@ -1,5 +1,13 @@
 # Karayel sürüm notları
 
+## 0.12.4 · Kesintisiz koşu
+
+2026-12-19
+
+- **Hareket** — Dört ayak koşusunun süre sınırı kalktı. G ile durup hemen yeniden koşabilirsin. Takla güç harcamıyor.
+- **İçgüdü** — Gücün tam dolduğunda Tıfıl ile R’ye bas. Mobilde kükreme düğmesini kullan. Kurt güçlerinin ayrı bekleme sayaçları kaldırıldı.
+- **Odaya giriş** — Davet doğrulandıktan sonra doğrudan oyun yüklenir. Bir dakika hareketsiz kalan oyuncu savaş veya düello bitince sığınağa döner.
+
 ## 0.12.3 · İlk koşu
 
 2026-12-19

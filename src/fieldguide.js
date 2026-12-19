@@ -11,7 +11,7 @@ const desktopSections=[
  ['Hareket','Koşu ve takla',1,[
   ['F1 / F3','Ekran','F1 arayüzü ve sohbeti gizler. F3 sol üstte sistem bilgilerini açar. Aynı tuşa tekrar basarak geri dön.'],
   ['W A S D','Koş','Otomatik koşu başlangıçta açık. Ayarlardan kapatırsan Shift ile koşarsın. Boşluk ile zıpla.'],
-  ['W W','Dört ayak koşusu','Koşu ve takla ilk girişten itibaren ücretsiz. Kurt formunda iki kez W’ye veya bir kez G’ye bas. W’yi bırakmadan S ile geri koşabilirsin.'],
+  ['W W','Dört ayak koşusu','İki kez W veya bir kez G ile koş. Süre sınırı yok. S ile geri koş, G ile dur. Hemen yeniden koşabilirsin.'],
   ['Boşluk → Sağ tık','Takla at','Dört ayak koşusunda sıçra. Havadayken sağ tıkla ya da Sol Alt’a bas. S ile havada geri çekil. Taklada fareyle yön ver. İnişte vurursun.'],
   ['Shift','Yavaşla','Koşuda ve taklada basılı tutarak frenle. Bırakınca hızın geri gelir. Havada düşüşü kısa süre yavaşlatır.'],
   ['Ctrl','Eğil','İnsan ve kurt formunda basılı tut. Bırakınca doğrulursun.'],
@@ -21,7 +21,7 @@ const desktopSections=[
  ]],
  ['Savaş','Pençe ve güçler',1,[
   ['Sol tık','Saldır','İnsan kılıçla, kurt pençeyle vurur. Tek vuruş için kurtla yüksekten hızla inerken korumasız rakibin başının ortasına vur. Art arda gelen üçüncü darbeden itibaren hasar azalır.'],
-  ['R','Kükre','Koşarken, havada veya duvara tutunurken kükre. Taklada da bastığın anda kükreme başlar. Gölge ile arenada 4 saniye gizlenirsin.'],
+  ['R','Kükre','Tıfıl’ın gücü tam doluysa İçgüdü yavaşlatmayı siler ve 5 saniye boyunca iki kat hızlı kazarsın. Güç eksikse kükreme gücü doldurur. Gölge ile arenada 4 saniye gizlenirsin.'],
   ['Tekerlek','Güç seç','Tekerleği çevirip gücün etkisini oku. Sağ tıklayıp kullan. Her kurt seçimini hatırlar. Q ve X özel güçler, Z hızlanma içindir.'],
   ['Sağ tık','Nişan al','Köz ve Ayaz ile basılı tut, işareti hedefe getir ve bırak. Çelik ile yerde kalkan aç, havada yere vur.'],
   ['4 / H','Yaralarını sar','Her av bir can puanı verir. Kalp başlangıçta 4. yuvada. Kalbin tuşuyla veya H ile yaralarını sar. 4 saniye hasar almazsan canın dolar.'],

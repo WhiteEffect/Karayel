@@ -191,23 +191,22 @@ function mode(){ cfg.online=online;if(!data().owned.includes(cfg.kind))cfg.kind=
 document.fonts.load('32px Karayel')
 let publicLogin,room
 if(inPublicRoom)online=true
-mode();lobby()
+if(!inPublicRoom)mode()
 if(inPublicRoom){
  window.karayelFinish=()=>{
   const pending=room?.close()
   if(playing)quit()
   return pending
  }
- const button=$('play')
- button.disabled=true
  publicAccount(window.ZonelyMinigame).then(account=>{
   publicLogin=account
   $('name').value=cfg.name=account.name
   cfg.remote=account.save
-  lobby()
-  button.disabled=false
-  if(!playing)button.click()
- }).catch(()=>modal('Üye oturumu gerekli','<p>Siteye giriş yapıp Karayel’i tekrar aç. Oyuncu kaydı yüklenemediğinde yeni bir kayıt başlatılmaz.</p>'))
+  startGame()
+ }).catch(()=>{
+  $('preparing').hidden=true
+  modal('Üye oturumu gerekli','<p>Oyuncu kaydın okunamadı. Hesabını kontrol edip yeniden dene.</p><button data-do="reloadRoom">Yeniden dene</button>')
+ })
 }else if(hosted){
  const button=$('play')
  button.disabled=true
@@ -233,7 +232,11 @@ document.addEventListener('click',e=>{
  if(key==='debug'&&!playing){toggleDebug();return}
  if(dialog==='museum'&&(key==='nextArt'||key==='previousArt'))tour(exhibit+(key==='nextArt'?1:-1))
  if(key==='close')close()
- if(key==='quit')quit()
+ if(key==='reloadRoom'&&inPublicRoom){location.reload();return}
+ if(key==='quit'){
+  if(inPublicRoom)Promise.resolve(window.karayelFinish()).finally(()=>window.ZonelyMinigame.disconnect())
+  else quit()
+ }
  if(['settings','help'].includes(key))open(key)
  if(key==='touchMode'){cfg.touchMode=((cfg.touchMode||0)+1)%3;pad.updateMode();resize();open('settings');save()}
  if(key==='autorun'){cfg.autoRun=cfg.autoRun===false;open('settings');save()}
@@ -372,10 +375,11 @@ function noticeUpgrade(version,seconds){
   notice.textContent='Güncelleme sürüyor. Biraz sonra sayfayı yenile.'
  },Math.max(0,deadline-Date.now()))
 }
-$('play').onclick=()=>{
+$('play').onclick=startGame
+function startGame(){
  if(upgrading)return
  if(playing)return
- try{init()}catch(e){console.error(e);toast('3D görüntü başlatılamadı. Tarayıcıda WebGL 2 ve donanım hızlandırmayı kontrol et.');return}
+ try{init()}catch(e){console.error(e);$('preparing').hidden=true;toast('3D görüntü başlatılamadı. Tarayıcıda WebGL 2 ve donanım hızlandırmayı kontrol et.');return}
  cfg.name=$('name').value.trim().slice(0,16)||'Avcı';save()
  playing=true;seq=0;facingCourt=null;footY=undefined;followCam.reset();cameraFocus=0;zoom=0;acrobat=0;boom=5.3;shoulder=0;yaw=0;pitch=spawn().pitch;first=frontView=false;wasWolf=wasBase=true;last=performance.now();saveKey='';nextProfile=nextShadow=0;lastProfileEvent=-1;hotKey=null
  if(prepareMap){
@@ -388,6 +392,7 @@ $('play').onclick=()=>{
  lock()
  if(inPublicRoom){
   room=publicRoom(publicLogin,()=>toast('Antrenman kaydı güncellenemedi. Tekrar denenecek.'))
+  room.background(document.hidden)
   w=room.world;id=publicLogin.id
   yaw=player().yaw;pitch=player().pitch
   toast('Antrenman odası · Sezon dışı')
@@ -435,7 +440,8 @@ function storeProfile(){
  cfg.hero=p.hero;cfg.kind=p.kind;save();saveKey=key
 }
 window.addEventListener('pagehide',()=>{if(playing){storeProfile();room?.close()}})
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)room?.flush()})
+document.addEventListener('visibilitychange',()=>room?.background(document.hidden))
+if(inPublicRoom)for(const event of ['keydown','pointerdown','wheel'])document.addEventListener(event,()=>room?.activity(),{passive:true})
 function quit(){
  if(playing)storeProfile()
  stopAnthem()
@@ -447,7 +453,7 @@ function quit(){
  room?.close();room=null
  if(player()){if(online)cfg.remote=profile(player());else cfg.profile=profile(player());cfg.hero=player().hero;cfg.kind=player().kind}
  w=null;reset();close();document.exitPointerLock?.()
- $('game').hidden=true;$('lobby').hidden=false
+ $('game').hidden=true;$('lobby').hidden=inPublicRoom
  clearRetired()
  if(spareForm){clear(spareForm.root);spareForm=null}
  for(const item of quickRigs.values())clear(item.root)
@@ -875,7 +881,8 @@ function hud(p){
  mapOverlay(p)
  setHidden($('fury'),!p.wolf)
  $('fury').querySelector('i').style.width=p.charge+'%'
- $('fury').classList.toggle('ready',p.charge===100||p.debug)
+ $('fury').classList.toggle('ready',p.charge===100||p.debug&&p.kind!==3)
+ $('fury').classList.toggle('instinct',p.kind===3&&p.charge===100)
  const reading=readingAnthem(p)||watchingPodium(p)
  setHidden($('chatLog'),reading&&dialog!=='chat')
 

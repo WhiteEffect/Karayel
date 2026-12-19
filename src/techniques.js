@@ -30,6 +30,7 @@ export function technique(k,slot){
  return [types[k].skill,main[k]]
 }
 export function choices(k){
+ if(k===3)return ['altX','altZ']
  const slots=['alt']
  if(extra[k])slots.push('altQ')
  if(k!==4)slots.push('altX')
@@ -39,7 +40,7 @@ export function choices(k){
 export function skillCard(k,preview=false){
  const v=types[k],power=powers[k]
  const label=(slot,text)=>preview?'<button data-rehearse="'+slot+'" title="Hareketi izle">▶ '+text+'</button>':'<b>'+text+'</b>'
- return label('altQ','Q · '+v.skill)+'　'+v.desc+'<br>'+label('altX','X · '+power.name)+'　'+power.text+
+ return label('altQ',(k===3?'R · ':'Q · ')+v.skill)+'　'+(k===3?'Güç doluyken kükre. ':'')+v.desc+'<br>'+label('altX','X · '+power.name)+'　'+power.text+
  (extra[k]?'<br>'+label('alt','Sağ tık · '+extra[k][0])+'　'+extra[k][1]:'')+
  '<div class="bindHelp">Tekerlekle güç seç　·　Sağ tıkla kullan</div>'
 }
