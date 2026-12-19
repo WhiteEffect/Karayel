@@ -1,5 +1,12 @@
 # Karayel sürüm notları
 
+## 0.12.2 · Oda kayıtları
+
+2026-12-19
+
+- **Hesap hareketleri** — Çok oyunculu testte odaya giriş, çıkış ve son ilerleme değişikliklerini oyun menüsünden görebilirsin.
+- **Üye kaydı** — Kayıtlar oturumdaki oyuncuya bağlıdır. Üye değişirse önceki hesabın ilerlemesi yeni hesaba yazılmaz.
+
 ## 0.12.1 · Kapalı deneme
 
 2026-12-19

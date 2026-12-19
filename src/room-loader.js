@@ -1,7 +1,6 @@
 // The bootstrap lives in the game's frame. It does not use site cookies or execute
 // code from the release host until the publisher signature and payload match.
 const api=window.ZonelyMinigame
-const practice=!!document.querySelector('meta[name="karayel-site-trial"]')&&!api
 const root='https://raw.githubusercontent.com/WhiteEffect/Karayel/arena/'
 const text=document.getElementById('state'),form=document.getElementById('start')
 const field=document.getElementById('key'),pick=form.querySelector('[type=file]')
@@ -64,7 +63,6 @@ async function unpack(data){
  const doc=new DOMParser().parseFromString(await new Response(stream).text(),'text/html')
  const scripts=doc.querySelectorAll('script:not([type="text/plain"])')
  need(doc.querySelector('meta[name="karayel-public-room"]')&&scripts.length===1&&!scripts[0].src)
- if(practice)doc.querySelector('meta[name="karayel-public-room"]').name='karayel-site-trial'
  const script=document.createElement('script')
  script.textContent=scripts[0].textContent
  scripts[0].remove()
@@ -90,7 +88,6 @@ async function updates(current,pass){
    msg.textContent='Kayıt tamamlanıyor…'
    await Promise.race([pause(3000),Promise.resolve().then(()=>window.karayelFinish?.()).catch(()=>{})])
    try{await Promise.race([pause(1000),api?.disconnect?.()])}catch{}
-   if(practice){parent.postMessage({type:'ky-trial-refresh'},'*');return}
    msg.textContent='Güncelleme hazır. Odayı kapatıp yeniden gir.'
    try{location.reload()}catch{}
    return
@@ -135,11 +132,6 @@ button.onclick=async e=>{
 }
 async function init(){
  if(!key||!window.DecompressionStream){text.textContent='Güvenli bağlantı ve güncel tarayıcı gerekli.';return}
- if(practice){
-  text.textContent='Tek kişilik deneme · Sezon dışı. İlerleme bu oturumda kalır.'
-  form.hidden=false
-  return
- }
  if(!api?.identity?.get){text.textContent='Bu başlatıcıyı Karayel oyun odasından aç.';return}
  try{
   const {player}=await api.identity.get()

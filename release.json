@@ -1,16 +1,16 @@
 {
   "game": "Karayel",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "date": "2026-12-19",
-  "title": "Kapalı deneme",
+  "title": "Oda kayıtları",
   "changes": [
     [
-      "Davetli giriş",
-      "Tek kişilik deneme arenası botsuz açılır. Antrenman ilerlemesi oturum sonunda silinir ve sezon sıralamasına eklenmez."
+      "Hesap hareketleri",
+      "Çok oyunculu testte odaya giriş, çıkış ve son ilerleme değişikliklerini oyun menüsünden görebilirsin."
     ],
     [
-      "Güncelleme",
-      "Başlatıcı yeni sürümün imzasını ve paketini doğrular. Güncelleme hazır olduğunda kapanmadan 15 saniye önce haber verir."
+      "Üye kaydı",
+      "Kayıtlar oturumdaki oyuncuya bağlıdır. Üye değişirse önceki hesabın ilerlemesi yeni hesaba yazılmaz."
     ]
   ]
 }

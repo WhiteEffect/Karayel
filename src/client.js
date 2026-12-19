@@ -122,7 +122,20 @@ function open(tab,index=0){
  else if(tab==='inventory')pack.update(true)
  else if(tab==='trophies'){trophyPanel(w,player());lastTrophies=trophyState(player())}
  else if(tab==='guild'){guildPanel(w,player());lastGuild=guildState(player())}
+ else if(tab==='room-history'&&room){
+  room.flush()
+  modal('Hesap hareketleri','<p>Public Server · Son 18 işlem · Sezon dışı</p>'+
+   room.history().map(({date,label})=>'<div class="line"><span>'+date+'</span><b>'+label+'</b></div>').join('')+
+   '<button class="opt" data-tab="pause">Oyun menüsüne dön</button>')
+ }
  else panel(tab,player()||data(),index)
+ if(tab==='pause'&&room){
+  const history=document.createElement('button')
+  history.className='opt';history.dataset.tab='room-history';history.textContent='Hesap hareketleri'
+  const resume=$('dialog').querySelector('.cta')
+  if(resume)resume.after(history)
+  else $('dialog').append(history)
+ }
  if(tab==='anthem'&&anthemFrom){
   const back=document.createElement('button')
   back.className='anthemReturn'
@@ -177,17 +190,8 @@ function close(){
 function mode(){ cfg.online=online;if(!data().owned.includes(cfg.kind))cfg.kind=3;lobby(); $('modeText').textContent=(online?'Çok oyunculu':'Tek başına oyna')+(debug?' · DEBUG':'') }
 document.fonts.load('32px Karayel')
 let publicLogin,room
-const siteTrial=!!document.querySelector('meta[name="karayel-site-trial"]')&&!hosted
-if(siteTrial){
- online=false
- cfg.bots=0
- $('mode').hidden=true
- $('name').value='Deneme'
- $('name').readOnly=true
-}
 if(inPublicRoom)online=true
 mode();lobby()
-if(siteTrial)queueMicrotask(()=>$('play').click())
 if(inPublicRoom){
  window.karayelFinish=()=>{
   const pending=room?.close()
@@ -260,7 +264,6 @@ document.addEventListener('click',e=>{
  if(key==='home'){close();keys.push('home')}
  if(key==='heal'&&playing){close();keys.push('heal');return}
  if(key==='bots'){
-  if(siteTrial)return
   cfg.bots=((cfg.bots??3)+1)%7
   if(playing&&!online)setBots(w,cfg.bots)
   save();open('settings');return
@@ -278,7 +281,7 @@ document.addEventListener('click',e=>{
  if(key==='online'&&location.protocol==='file:'){
   modal('Ağ oyunu','<p>WOLF-BASLAT.cmd ile sunucuyu başlat. Arkadaşların aynı ağdan bağlanmak için sunucu penceresindeki adresi kullanabilir.</p><a class="opt" style="display:block;text-align:center" href="http://localhost:3030/">Yerel sunucuya git</a>');return
  }
- if(!hosted&&!siteTrial&&(key==='local'||key==='online')){online=key==='online';mode();close()}
+ if(!hosted&&(key==='local'||key==='online')){online=key==='online';mode();close()}
  if(key==='open'){
   if(b.disabled)return
   b.disabled=true;keys.push(key)
@@ -432,6 +435,7 @@ function storeProfile(){
  cfg.hero=p.hero;cfg.kind=p.kind;save();saveKey=key
 }
 window.addEventListener('pagehide',()=>{if(playing){storeProfile();room?.close()}})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)room?.flush()})
 function quit(){
  if(playing)storeProfile()
  stopAnthem()

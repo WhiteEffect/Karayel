@@ -2,6 +2,13 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.2',date:'2026-12-19',title:'Oda kayıtları',
+  changes:[
+   ['Hesap hareketleri','Çok oyunculu testte odaya giriş, çıkış ve son ilerleme değişikliklerini oyun menüsünden görebilirsin.'],
+   ['Üye kaydı','Kayıtlar oturumdaki oyuncuya bağlıdır. Üye değişirse önceki hesabın ilerlemesi yeni hesaba yazılmaz.']
+  ]
+ },
+ {
   version:'0.12.1',date:'2026-12-19',title:'Kapalı deneme',
   changes:[
    ['Davetli giriş','Tek kişilik deneme arenası botsuz açılır. Antrenman ilerlemesi oturum sonunda silinir ve sezon sıralamasına eklenmez.'],

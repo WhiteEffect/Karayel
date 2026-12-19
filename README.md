@@ -24,7 +24,7 @@ Alp ile madene in. Beş blok kırdığında ilk sezon puanını alırsın. Yakla
 
 Oyun geliştirme aşamasında. Herkese açık çok oyunculu sunucunun açılışı [duyurularda](https://karayel.m-tr.com/#/duyurular) paylaşılacak. Yeni sürümlerin notlarını bu depodan ve [oyun sitesinden](https://karayel.m-tr.com/#/notlar) takip edebilirsin.
 
-Kapalı test için davet aldıysan [Oyna](https://karayel.m-tr.com/#/oyna) bölümünü aç. Tek kişilik denemede ilerleme oturum sonunda sıfırlanır. Davet anahtarını yalnızca resmî Karayel sayfasında kullan. Hata raporlarına anahtarlarını veya giriş bilgilerini ekleme.
+Kapalı test için hazırlanan sürüm Zonely Public Server ile çalışır. Oda açıldığında [Oyna](https://karayel.m-tr.com/#/oyna) sayfasından katılabilirsin. Test ilerlemesi sezon dışıdır. Davet anahtarını yalnızca resmî Karayel sayfasında kullan. Hata raporlarına anahtarlarını veya giriş bilgilerini ekleme.
 
 Hata bildirirken oynadığın sürümü, cihazını ve hatayı tekrarlamak için izlediğin adımları ekle. Hesap bilgilerini veya güvenlik açıklarını herkese açık yazma. Özel bildirimler için [destek bölümünü](https://karayel.m-tr.com/support) kullan.
 
@@ -38,7 +38,7 @@ Karayel'in [tarayıcı kodu](src/) inceleme amacıyla yayımlanıyor. Aşağıda
 | Hareket | [Kamera takibi](src/camera.js), [yürüyüş](src/gait.js) ve [pençe duruşları](src/claw-pose.js) |
 | Görüntü | [Işıklandırma](src/light.js), [gün döngüsü](src/daylight.js) ve [efektler](src/effects.js) |
 | Arayüz | [Envanter](src/inventory.js) ve [topluluk ekranları](src/community.js) |
-| Kapalı test | [Oda bağlantısı](src/public-room.js) ve [sürüm doğrulama](src/room-loader.js) |
+| Kapalı test | [Oda bağlantısı](src/public-room.js), [üye kayıtları](src/room-records.js) ve [sürüm doğrulama](src/room-loader.js) |
 
 Bu kod, özgün görseller, modeller, sesler ve sunucu bileşenleri olmadan tam oynanabilir paket oluşturmaz. Kapalı test istemcisi ayrı bir dalda şifrelenmiş olarak dağıtılır. Test davetleri, hesap bilgileri ve sunucu anahtarları bu depoda paylaşılmaz.
 

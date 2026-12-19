@@ -5,6 +5,7 @@ import {companion} from './kin.js'
 import {release} from './edition.js'
 import {month,renew} from './season.js'
 import {clawXP} from './gear.js'
+import {memberWriter,readMemberState} from './room-records.js'
 
 const safeName=v=>String(v||'').replace(/[^\p{L}\p{M}\d _-]/gu,'').trim().slice(0,16)
 const member=p=>{
@@ -13,7 +14,7 @@ const member=p=>{
 }
 const bound=(x,lo,hi)=>Number.isFinite(x)?Math.max(lo,Math.min(hi,x)):0
 const count=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e9?x:0
-const topic='karayel.state',leave='karayel.leave',storage='karayel.practice.v1'
+const topic='karayel.state',leave='karayel.leave'
 const actions=/^(?:wolfRun|swap|transform|g|roll|grip|q|x|haste|roar|alt|altQ|altX|altZ|release|heal|slot:[0-5]|use:[0-5]|home|dance:(?:stop|[0-9]{1,2})|say:[^/\s][^<>]{0,116})$/u
 const validIndex=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
 function cleanInput(a){
@@ -42,15 +43,14 @@ export async function publicAccount(api){
  const {player}=await api.identity.get(),id=member(player),name=safeName(player?.username)
  if(!id||!name)throw Error('member')
  // A failed read must not overwrite an existing account with an empty profile.
- const stored=await api.preference.get(storage,null)
- const save=record(stored)
- return {id,name,save,api}
+ const state=await readMemberState(api,id,record)
+ return {id,name,...state,api}
 }
 export function publicRoom(account,onError=()=>{}){
  const {api,id,name,save}=account,w=createWorld(),peers=new Map(),inputs={}
  w.botCount=0
  const me=join(w,id,name,save.kind,companion[save.kind],save)
- let lastSend=-100,lastWrite=0,number=0,closed=false,committed='',outstanding=Promise.resolve()
+ let lastSend=-100,lastWrite=0,number=0,closed=false
  const receive=({sender,data}={})=>{
   const key=member(sender),name=safeName(sender?.username)
   if(closed||!key||key===id||!name||data?.version!==release.version||!data.input||!Array.isArray(data.pos))return
@@ -78,15 +78,8 @@ export function publicRoom(account,onError=()=>{}){
  const onLeave=packet=>remove(member(packet?.sender))
  api.on(topic,receive);api.on(leave,onLeave)
  api.start({version:release.version,mode:'practice'})
- const flush=()=>{
-  const next=record(profile(me)),encoded=JSON.stringify(next)
-  if(encoded!==committed){
-   committed=encoded
-   outstanding=outstanding.then(()=>api.preference.set(storage,next)).catch(()=>{committed='';onError()})
-  }
-  return outstanding
- }
- return {world:w,flush,step(a,dt,now){
+ const writer=memberWriter(account,()=>record(profile(me)),onError)
+ return {world:w,flush:writer.flush,history:writer.rows,step(a,dt,now){
   if(closed)return
   w.month=month()
   renew(me,w.month)
@@ -102,12 +95,11 @@ export function publicRoom(account,onError=()=>{}){
   inputs[id]=a
   const n=Math.max(1,Math.ceil(dt*40))
   for(let i=0;i<n;i++)tick(w,inputs,dt/n)
-  if(now-lastWrite>5000){lastWrite=now;flush()}
+  if(now-lastWrite>5000){lastWrite=now;writer.flush()}
  },close(){
-  if(closed)return outstanding
+  if(closed)return writer.close()
   closed=true;api.off(topic,receive);api.off(leave,onLeave)
   api.event(leave,{version:release.version})
-  account.save=record(profile(me))
-  return flush()
+  return writer.close()
  }}
 }
