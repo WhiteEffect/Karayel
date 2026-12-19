@@ -1,20 +1,28 @@
 {
   "game": "Karayel",
-  "version": "0.12.4",
-  "date": "2026-12-19",
-  "title": "Kesintisiz koşu",
+  "version": "0.12.5",
+  "date": "2026-12-20",
+  "title": "İçgüdü ve oda bildirimleri",
   "changes": [
     [
-      "Hareket",
-      "Dört ayak koşusunun süre sınırı kalktı. G ile durup hemen yeniden koşabilirsin. Takla güç harcamıyor."
+      "Tıfıl",
+      "R ile kükreyerek gücünü doldur. Sağ tıkla İçgüdü’yü kullan. Yavaşlatma kalkar, 5 saniye boyunca iki kat hızlı kazarsın. İz sür artık seni gizlemez."
     ],
     [
-      "İçgüdü",
-      "Gücün tam dolduğunda Tıfıl ile R’ye bas. Mobilde kükreme düğmesini kullan. Kurt güçlerinin ayrı bekleme sayaçları kaldırıldı."
+      "Oyuncular",
+      "Tab listesinde en yüksek rütbe en üstte. Oyuna katılan ve oyundan ayrılan oyuncular sağ üstte görünür."
     ],
     [
-      "Odaya giriş",
-      "Davet doğrulandıktan sonra doğrudan oyun yüklenir. Bir dakika hareketsiz kalan oyuncu savaş veya düello bitince sığınağa döner."
+      "Uçuş",
+      "Havada bekleyen yetkilinin diğer oyuncuların ekranında düşmesine yol açan eşitleme sorunu giderildi."
+    ],
+    [
+      "Arena",
+      "Gece ve gündüz herkes için aynı anda değişir. Odaya sonradan girdiğinde de aynı gökyüzünü görürsün."
+    ],
+    [
+      "Üye kaydı",
+      "İnsan ve kurt boyaları, ekipman düzeni, portre ve lonca bilgisi üye kaydına eklenir."
     ]
   ]
 }

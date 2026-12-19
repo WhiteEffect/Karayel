@@ -117,9 +117,7 @@ export function touchControls({cfg,ready,look,press,release,menu}){
   if(controls.power.hidden!==(!wolf&&!near))controls.power.hidden=!wolf&&!near
   if(controls.form.hidden!==base)controls.form.hidden=base
   controls.gallop.classList.toggle('engaged',!!p.gallop)
-  const instinct=p.kind===3&&p.charge>=100
-  labels(controls.roar,'roar',instinct?'İçgüdü':'')
-  controls.roar.setAttribute('aria-label',instinct?'Kükre ve İçgüdü kullan':'Kükre')
+  controls.power.classList.toggle('engaged',wolf&&power==='İçgüdü'&&p.charge>=100)
   controls.roll.classList.toggle('engaged',!!p.launch)
   labels(controls.power,near?'use':'power',near?'Kullan':p.aimIce?'Bırak':'Güç')
   labels(controls.form,'form',wolf?'İnsan':'Kurt')

@@ -10,7 +10,7 @@ import {lensDrops} from './droplets.js'
 import {danceMenu} from './wheel.js'
 import {rankOf,mayFly} from './authority.js'
 import {staffPanel,staffState,roundHud,contestPanel} from './staff.js'
-import {huntBanner,prepareMedal} from './hunts.js'
+import {huntBanner,roomBanner,prepareMedal} from './hunts.js'
 import {lookFilter,lensMotion} from './view-motion.js'
 import {bountyFor,healTime} from './recovery.js'
 import {cameraHit} from './collision.js'
@@ -189,8 +189,24 @@ function close(){
 }
 function mode(){ cfg.online=online;if(!data().owned.includes(cfg.kind))cfg.kind=3;lobby(); $('modeText').textContent=(online?'Çok oyunculu':'Tek başına oyna')+(debug?' · DEBUG':'') }
 document.fonts.load('32px Karayel')
-let publicLogin,room
-if(inPublicRoom)online=true
+let publicLogin,room,portraitKey
+function sharePortrait(face){
+ if(!room||!face?.faceKey||face.requestedFace!==face.faceKey||portraitKey===face.faceKey)return
+ const owner=room,key=portraitKey=face.faceKey
+ // Reuse the finished HUD tile. Encode only when the form or skin changes.
+ const thumb=document.createElement('canvas')
+ thumb.width=thumb.height=96
+ const pen=thumb.getContext('2d')
+ pen.fillStyle='#2a1b18';pen.fillRect(0,0,96,96)
+ pen.drawImage(face,0,0,96,96)
+ thumb.toBlob(blob=>{
+  if(!blob||blob.type!=='image/webp'||blob.size>3850||room!==owner||key!==portraitKey)return
+  const reader=new FileReader()
+  reader.onload=()=>{if(room===owner&&key===portraitKey)owner.portrait(reader.result)}
+  reader.readAsDataURL(blob)
+ },'image/webp',.68)
+}
+if(inPublicRoom)cfg.online=online=true
 if(!inPublicRoom)mode()
 if(inPublicRoom){
  window.karayelFinish=()=>{
@@ -240,7 +256,7 @@ document.addEventListener('click',e=>{
  if(['settings','help'].includes(key))open(key)
  if(key==='touchMode'){cfg.touchMode=((cfg.touchMode||0)+1)%3;pad.updateMode();resize();open('settings');save()}
  if(key==='autorun'){cfg.autoRun=cfg.autoRun===false;open('settings');save()}
- if(key==='daylight'){cfg.timeMode=((cfg.timeMode||0)+1)%3;open('settings');save()}
+ if(key==='daylight'&&!online){cfg.timeMode=((cfg.timeMode||0)+1)%3;open('settings');save()}
  if(key==='gore'){cfg.gore=cfg.gore===false;open('settings');save()}
  if(key==='rays'){
   if(cfg.quality<.9){cfg.quality=.9;renderScale=1;nextShadow=0;if(renderer)renderer.shadowMap.enabled=true;resize();cfg.rays=true}
@@ -391,6 +407,7 @@ function startGame(){
  $('lobby').hidden=true;$('game').hidden=false;$('dead').hidden=true;$('toast').hidden=true;$('feed').textContent=''
  lock()
  if(inPublicRoom){
+  portraitKey=null
   room=publicRoom(publicLogin,()=>toast('Antrenman kaydı güncellenemedi. Tekrar denenecek.'))
   room.background(document.hidden)
   w=room.world;id=publicLogin.id
@@ -724,6 +741,10 @@ function events(){
   if(e.id<=seq)continue
   seq=e.id
   let own=e.to===id,p=w.players[e.to]
+  if(e.type==='joined'||e.type==='left'){
+   if(!own)roomBanner($('feed'),e)
+   continue
+  }
   const gain=e.xp?'   ·   +'+e.xp+' XP':''
   if(!own&&p&&hiddenFrom(player(),p))continue
   combatFx.event(w,e,own,models[e.to])
@@ -882,7 +903,7 @@ function hud(p){
  setHidden($('fury'),!p.wolf)
  $('fury').querySelector('i').style.width=p.charge+'%'
  $('fury').classList.toggle('ready',p.charge===100||p.debug&&p.kind!==3)
- $('fury').classList.toggle('instinct',p.kind===3&&p.charge===100)
+ $('fury').classList.toggle('instinct',p.kind===3&&p.charge===100&&equippedPower(p)==='alt')
  const reading=readingAnthem(p)||watchingPodium(p)
  setHidden($('chatLog'),reading&&dialog!=='chat')
 
@@ -942,7 +963,7 @@ function hud(p){
   if(!rankOf(p))close()
   else if(lastStaff!==staffState(w)){lastStaff=staffState(w);staffPanel(w,p,modal)}
  }
- let prompt=p.aimIce?(p.kind===0?'Köz':'Ayaz')+'   ·   Bırak ve fırlat':p.castIce?(p.kind===0?'Alev atışı':'Buz atışı'):p.shot?'Gülle':p.burnCount?'Yanıyorsun':p.acid?'Asit   ·   +%20 hasar':p.veil?(p.kind===3?'Kamuflaj':'Görünmez')+'   '+Math.ceil(p.veil)+' sn':p.slam?'Sismik iniş':p.approach?types[p.kind].skill:p.shield?'Kalkan açık':p.howl?'Şifa  '+Math.ceil(100*(1-p.howl/healTime))+'%':p.lock?'Donmuş':treasury?n>=0?'Sağ tık   ·   '+stations[n].name+'   ·   İçeriği gör':Math.cos(yaw)<-.45?'Çıkış   ·   Sığınak':'Kasaya yaklaş   ·   Sağ tıkla incele':base&&atDoor(p.x,p.z)&&Math.cos(yaw)>.5?(w.vaultOpen<1?'Kasa salonu   ·   Kapı açılıyor':'Kasa salonu   ·   İçeri gir'):n>=0?'Sağ tık   ·   '+stations[n].name:p.charged?'Yüklü pençe':p.scent?'İz sür':p.guard?powers[p.kind].name:p.leech?'Pusu':''
+ let prompt=p.aimIce?(p.kind===0?'Köz':'Ayaz')+'   ·   Bırak ve fırlat':p.castIce?(p.kind===0?'Alev atışı':'Buz atışı'):p.shot?'Gülle':p.burnCount?'Yanıyorsun':p.acid?'Asit   ·   +%20 hasar':p.veil?'Görünmez'+'   '+Math.ceil(p.veil)+' sn':p.slam?'Sismik iniş':p.approach?types[p.kind].skill:p.shield?'Kalkan açık':p.howl?'Şifa  '+Math.ceil(100*(1-p.howl/healTime))+'%':p.lock?'Donmuş':treasury?n>=0?'Sağ tık   ·   '+stations[n].name+'   ·   İçeriği gör':Math.cos(yaw)<-.45?'Çıkış   ·   Sığınak':'Kasaya yaklaş   ·   Sağ tıkla incele':base&&atDoor(p.x,p.z)&&Math.cos(yaw)>.5?(w.vaultOpen<1?'Kasa salonu   ·   Kapı açılıyor':'Kasa salonu   ·   İçeri gir'):n>=0?'Sağ tık   ·   '+stations[n].name:p.charged?'Yüklü pençe':p.scent?'İz sür':p.guard?powers[p.kind].name:p.leech?'Pusu':''
  if(objective&&!p.aimIce&&!p.gallop&&!p.launch&&!p.climb)prompt=objective
  const stand=nearbyLectern(p)
  if(stand?.tab!=='anthem'){turnVerses(0);if(hallPlaying())stopAnthem()}
@@ -1132,7 +1153,8 @@ function render(p,t,dt){
    yaw=Math.atan2(rival.x-p.x,p.z-rival.z);pitch=.14;facingCourt=p.court
   }
  }
- drawMap(w,t,dt,p,cfg.timeMode,zoom)
+ const timeMode=online?0:cfg.timeMode
+ drawMap(w,t,dt,p,timeMode,zoom)
  if(!p.launch&&!p.dive&&!p.braking&&p.vy<-5&&p.y>2&&p.y<terrace&&pitch>.215)pitch=T.MathUtils.damp(pitch,.205,3.3,dt)
  // Keep the player's aim when grabbing a wall. The rig orients to the wall.
  const aiming=p.aimIce||p.castIce
@@ -1362,15 +1384,15 @@ function render(p,t,dt){
    releaseSkin=primeSkin(scene,spareForm.root)
    detailLight.prime(actors)
   }
-  detailLight.sample(t,p,models,id,cfg.quality,scene.userData.cover,cfg.timeMode)
+  detailLight.sample(t,p,models,id,cfg.quality,scene.userData.cover,timeMode)
   // The first reflection samples the sun's comparison texture, which is
   // only allocated by the first world shadow pass.
   const deferMirror=prepared||renderer.shadowMap.enabled&&!scene.userData.sun.shadow.map
   if(!deferMirror)scene.userData.reflect(renderer,scene,cam,t,cfg.quality,terrace)
-  const refresh=renderer.shadowMap.enabled&&(!nextShadow||t>=nextShadow||shadowTimeMode!==cfg.timeMode||
+  const refresh=renderer.shadowMap.enabled&&(!nextShadow||t>=nextShadow||shadowTimeMode!==timeMode||
    shadowRevision!==w.revision||shadowOrigin.distanceToSquared(p)>6.25)
   if(refresh){
-   shadowTimeMode=cfg.timeMode;shadowRevision=w.revision
+   shadowTimeMode=timeMode;shadowRevision=w.revision
    shadowOrigin.copy(p)
    nextShadow=t+(base?.22:.083)
    renderer.shadowMap.needsUpdate=true
@@ -1422,6 +1444,7 @@ function render(p,t,dt){
  readout.update(w,p,cam,renderer,t*1000,!observing&&!p.dead&&!centred&&(!dialog||dialog==='chat'),online)
  hud(p)
  show(p,w,t,dt,dialog,alternate)
+ if(inPublicRoom)sharePortrait($('face'))
 }
 // Filter only the local visual position between server snapshots. Keep mouse rotation immediate.
 let detailLight,nextShadow=0,smoothPosition,nextProfile=0,shadowTimeMode,shadowRevision

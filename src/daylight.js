@@ -23,7 +23,7 @@ function weather(){
 }
 
 const globals=`uniform vec3 solar,zenith,horizon,sunlight;
-uniform float dusk,windTime;
+uniform float dusk,nightMix,windTime;
 uniform sampler2D cloudNoise;
 float turbulence(vec2 p){
  float v=0.;
@@ -52,13 +52,15 @@ void main(){
  float softness=clamp(.49+(layers-light)*2.2+.29*sun,0.,1.);
  vec3 shade=mix(vec3(.345,.475,.64),vec3(.108,.082,.17),dusk);
  vec3 silver=mix(vec3(1.,.982,.937),vec3(1.,.419,.18),dusk);
+ silver=mix(silver,vec3(.39,.52,.72),nightMix);
+ shade=mix(shade,vec3(.031,.049,.103),nightMix);
  vec3 vapour=mix(shade,silver,softness);
  vapour+=sunlight*pow(sun,13.)*(1.-cloud)*1.46;
  float corona=.73*exp(-angle*21.)+.38*exp(-angle*7.);
  tint+=sunlight*corona;
  tint=mix(tint,vapour,cloud*.9);
  float disc=1.-smoothstep(.016,.018+fwidth(angle),angle);
- tint+=mix(vec3(1.4,1.34,1.07),vec3(1.74,1.18,.58),dusk)*disc*(1.-.69*cloud);
+ tint+=mix(mix(vec3(1.4,1.34,1.07),vec3(1.74,1.18,.58),dusk),vec3(.87,1.04,1.3),nightMix)*disc*(1.-.69*cloud);
  gl_FragColor=vec4(tint,1.);
  #include <colorspace_fragment>
 }`
@@ -110,7 +112,7 @@ function mountainBand(scene,uniforms,layer){
 }
 export function daylight(scene,sun,hemi,rim){
  const uniforms={solar:{value:new T.Vector3()},sunlight:{value:new T.Color()},zenith:{value:new T.Color()},
-  horizon:{value:new T.Color()},dusk:{value:0},windTime:{value:0},cloudNoise:{value:weather()}}
+  horizon:{value:new T.Color()},dusk:{value:0},nightMix:{value:0},windTime:{value:0},cloudNoise:{value:weather()}}
  const dome=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,uniforms,fragmentShader:skyShader,
   vertexShader:`varying vec3 heading;void main(){
@@ -124,14 +126,15 @@ export function daylight(scene,sun,hemi,rim){
  mountainBand(scene,uniforms,0);mountainBand(scene,uniforms,1)
  const end=new T.Color()
  function paint(c,a,b,f){c.setHex(a).lerp(end.setHex(b),f)}
- function update(t,mode=0,indoors=false){
+ function update(t,mode=0,indoors=false,wind=t){
   // The courtyard remains visible through the open shaft even when the
   // camera is inside. Interior surfaces reject sunlight in relief.js.
   scene.userData.indoors=indoors
   rim.color.setHex(0xc8dcff)
   const {evening:f,x,y,z}=sunPath(t,mode)
   const twilight=T.MathUtils.smoothstep(f,.51,1)
-  uniforms.windTime.value=t;uniforms.dusk.value=twilight
+  const night=mode===0?T.MathUtils.smoothstep(f,.81,.98):0
+  uniforms.windTime.value=wind;uniforms.dusk.value=twilight;uniforms.nightMix.value=night
   uniforms.solar.value.set(x,y,z)
   paint(uniforms.zenith.value,0x3475b4,0x272747,twilight)
   paint(uniforms.horizon.value,0xd8e7ec,0xf69058,twilight)
@@ -142,6 +145,16 @@ export function daylight(scene,sun,hemi,rim){
   hemi.intensity=1.11-.19*twilight
   rim.intensity=.58+.08*twilight
   paint(scene.fog.color,0x99afbd,0x9e6870,twilight)
+  if(night){
+   uniforms.zenith.value.lerp(end.setHex(0x0d1533),night)
+   uniforms.horizon.value.lerp(end.setHex(0x536892),night)
+   scene.fog.color.lerp(end.setHex(0x414f70),night)
+   hemi.color.lerp(end.setHex(0x9db7ee),night)
+   hemi.groundColor.lerp(end.setHex(0x646780),night)
+   sun.color.lerp(end.setHex(0xa8c9ff),night)
+   uniforms.sunlight.value.copy(sun.color)
+   sun.intensity-=.58*night
+  }
   sun.position.copy(sun.target.position).addScaledVector(uniforms.solar.value,98)
  }
  update(0)

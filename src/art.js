@@ -238,8 +238,9 @@ function nameplate(root,y,own=false){
   const reward=bountyFor(p)
   const side=p.side===0?'#ff8b78':p.side===1?'#ffda73':'',tag=p.side===0?'Kızıl · ':p.side===1?'Kehribar · ':''
   const rank=rankOf(p)
-  const subtitle=[rank?rankNames[rank]:'',p.guild?stars(p.guildRank)+' '+p.guild:''].filter(Boolean).join('  |  ')
-  const key=[rank,p.name,p.guild,p.guildRank,hp,max,p.bot,weak,critical,reward,tag].join('|')
+  const guild=p.roomGuild??p.guild,guildRank=p.roomGuildRank??p.guildRank
+  const subtitle=[rank?rankNames[rank]:'',guild?stars(guildRank)+' '+guild:''].filter(Boolean).join('  |  ')
+  const key=[rank,p.name,guild,guildRank,hp,max,p.bot,weak,critical,reward,tag].join('|')
   if(last===key)return
   last=key
   ctx.clearRect(0,0,512,224)
@@ -685,7 +686,7 @@ export function arena(scene,verifyMeshes=typeof __VERIFY_MESHES__!=='undefined'&
   const underRoof=player&&(Math.hypot(player.x,player.z)<=hallRadius||insideVault(player.x,player.z))
   const cover=underRoof?T.MathUtils.smoothstep(player.y,terrace-10,terrace-.5):0
   scene.userData.cover=cover
-  weather(w.time,timeMode,cover>.5)
+  weather(w.skyTime??w.time,timeMode,cover>.5,w.time)
   scene.background.copy(scene.fog.color)
   halo.intensity=164
   flakes.material.opacity=.47*(1-cover)

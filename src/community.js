@@ -71,9 +71,10 @@ function playerRow(q,self){
  row.style.setProperty('--role',rank?rankColors[rank]:q.bot?'#c5b398':q.side===0?'#ff867a':q.side===1?'#ffcc5a':'#f5e2c0')
  const wolf=types[q.kind]?q.kind:3
  const {level,earned,needed}=progress(q.xp)
+ const guild=q.roomGuild??q.guild,guildRank=q.roomGuildRank??q.guildRank
  const wanted=bountyFor(q)
  row.innerHTML='<canvas class="beastPic" width="112" height="112"></canvas><div class="memberName"><b></b><small></small></div>'+
-  '<strong></strong><div class="memberLevel"><span>LVL '+level+'</span>'+
+  '<strong></strong><div class="memberLevel"><span>LVL '+(q.roomLevel??level)+'</span>'+
   (self?'<small>'+earned+' / '+needed+' XP</small><i><em style="width:'+100*earned/needed+'%"></em></i>':'')+'</div>'
  const tile=row.querySelector('canvas')
  tile.dataset.member=q.id
@@ -86,13 +87,13 @@ function playerRow(q,self){
   badge.className='staffBadge';badge.textContent=rankNames[rankOf(q)]
   row.querySelector('.memberName').append(badge)
  }
- row.querySelector('.memberName small').textContent=(q.side===0?'Kızıl · ':q.side===1?'Kehribar · ':'')+(q.wolf?types[wolf].name:heroes[lookFace(q.outfit??appearance(q))])+(q.guild?'　'+stars(q.guildRank)+' '+q.guild:'')
+ row.querySelector('.memberName small').textContent=(q.side===0?'Kızıl · ':q.side===1?'Kehribar · ':'')+(q.wolf?types[wolf].name:heroes[lookFace(q.outfit??appearance(q))])+(guild?'　'+stars(guildRank)+' '+guild:'')
  row.querySelector('strong').textContent=q.bot?'BOT':wanted?'KELLE · '+wanted:q.streak?q.streak+' seri':self?'SEN':''
  if(wanted)row.classList.add('markedTarget')
  return row
 }
 export function boardPanel(w,p,modal,refresh=false){
- const list=Object.values(w.players).sort((a,b)=>Number(b.id===p.id)-Number(a.id===p.id)||rankOf(b)-rankOf(a)||Number(!!a.bot)-Number(!!b.bot)||playerNames.compare(a.name,b.name))
+ const list=Object.values(w.players).sort((a,b)=>rankOf(b)-rankOf(a)||Number(b.id===p.id)-Number(a.id===p.id)||Number(!!a.bot)-Number(!!b.bot)||playerNames.compare(a.name,b.name))
  // Retain the scroll container and rendered portraits while Tab is held.
  let rows=refresh&&$('onlineList')
  if(!rows){
@@ -107,7 +108,7 @@ export function boardPanel(w,p,modal,refresh=false){
  board.dataset.cols=list.length>24?3:list.length>10?2:1
  for(let i=0;i<list.length;i++){
   const q=list[i],self=q.id===p.id
-  const key=JSON.stringify([q.id,self,q.name,q.kind,q.bot,q.xp,q.wolf,q.outfit??appearance(q),q.guild,q.guildRank,q.side,q.streak,rankOf(q)])
+  const key=JSON.stringify([q.id,self,q.name,q.kind,q.bot,q.roomLevel??q.xp,q.wolf,q.outfit??appearance(q),q.roomGuild??q.guild,q.roomGuildRank??q.guildRank,q.side,q.streak,rankOf(q)])
   const old=rows.children[i]
   if(old?.rowKey===key)continue
   const row=playerRow(q,self)

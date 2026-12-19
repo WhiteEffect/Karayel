@@ -16,6 +16,19 @@ export function prepareMedal(game){
  preview.innerHTML='<article class="hunt award personal">'+portrait(0)+'<div class="hunters">'+badge({weapon:'claw'})+'</div></article>'
  game.append(preview)
 }
+function show(feed,row){
+ feed.prepend(row)
+ if(feed.children.length>4)feed.lastElementChild.remove()
+ setTimeout(()=>row.remove(),5000)
+}
+export function roomBanner(feed,e){
+ const joined=e.type==='joined',row=document.createElement('article')
+ row.className='hunt roomChange '+(joined?'entered':'departed')
+ row.innerHTML='<div class="hunters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 4h7v16h-7M3 12h12m-5-5 5 5-5 5"/></svg><b></b></div><strong></strong>'
+ row.querySelector('b').textContent=e.msg
+ row.querySelector('strong').textContent=joined?'Oyuna katıldı':'Oyundan ayrıldı'
+ show(feed,row)
+}
 export function huntBanner(feed,e,killer,own){
  const multi=e.rapid>1?trophies[e.rapid]||'AV ZİNCİRİ ×'+e.rapid:''
  const rank=ranks[e.streak]||(e.streak>20&&e.streak%5===0?'DURDURULAMAZ':'')
@@ -30,9 +43,7 @@ export function huntBanner(feed,e,killer,own){
  const meta=details.filter(Boolean)
  row.querySelector('small').textContent=e.bounty?'+'+e.bounty+' altın':e.streak>1?'×'+e.streak:!title&&meta[0]||''
  row.setAttribute('aria-label',[killer?.name||'Avcı',e.msg,title,...meta].filter(Boolean).join(' · '))
- feed.prepend(row)
- if(feed.children.length>4)feed.lastElementChild.remove()
- setTimeout(()=>row.remove(),5000)
+ show(feed,row)
  if(own){
   if(e.headshot)play('bullseye',.57)
   if(multi||rank||e.bounty)play('streak',.57,Math.min(1.3,.92+.055*(e.rapid||1)))

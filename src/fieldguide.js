@@ -21,7 +21,7 @@ const desktopSections=[
  ]],
  ['Savaş','Pençe ve güçler',1,[
   ['Sol tık','Saldır','İnsan kılıçla, kurt pençeyle vurur. Tek vuruş için kurtla yüksekten hızla inerken korumasız rakibin başının ortasına vur. Art arda gelen üçüncü darbeden itibaren hasar azalır.'],
-  ['R','Kükre','Tıfıl’ın gücü tam doluysa İçgüdü yavaşlatmayı siler ve 5 saniye boyunca iki kat hızlı kazarsın. Güç eksikse kükreme gücü doldurur. Gölge ile arenada 4 saniye gizlenirsin.'],
+  ['R','Kükre','Tıfıl ile kükreyerek gücünü doldur. Güç dolunca sağ tıkla İçgüdü’yü kullan. Yavaşlatma kalkar ve 5 saniye boyunca iki kat hızlı kazarsın. Mobilde önce Kükre, sonra Güç düğmesine bas. Gölge ile kükrediğinde arenada 4 saniye gizlenirsin.'],
   ['Tekerlek','Güç seç','Tekerleği çevirip gücün etkisini oku. Sağ tıklayıp kullan. Her kurt seçimini hatırlar. Q ve X özel güçler, Z hızlanma içindir.'],
   ['Sağ tık','Nişan al','Köz ve Ayaz ile basılı tut, işareti hedefe getir ve bırak. Çelik ile yerde kalkan aç, havada yere vur.'],
   ['4 / H','Yaralarını sar','Her av bir can puanı verir. Kalp başlangıçta 4. yuvada. Kalbin tuşuyla veya H ile yaralarını sar. 4 saniye hasar almazsan canın dolar.'],

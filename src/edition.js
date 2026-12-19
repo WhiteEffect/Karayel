@@ -2,6 +2,16 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.5',date:'2026-12-20',title:'İçgüdü ve oda bildirimleri',
+  changes:[
+   ['Tıfıl','R ile kükreyerek gücünü doldur. Sağ tıkla İçgüdü’yü kullan. Yavaşlatma kalkar, 5 saniye boyunca iki kat hızlı kazarsın. İz sür artık seni gizlemez.'],
+   ['Oyuncular','Tab listesinde en yüksek rütbe en üstte. Oyuna katılan ve oyundan ayrılan oyuncular sağ üstte görünür.'],
+   ['Uçuş','Havada bekleyen yetkilinin diğer oyuncuların ekranında düşmesine yol açan eşitleme sorunu giderildi.'],
+   ['Arena','Gece ve gündüz herkes için aynı anda değişir. Odaya sonradan girdiğinde de aynı gökyüzünü görürsün.'],
+   ['Üye kaydı','İnsan ve kurt boyaları, ekipman düzeni, portre ve lonca bilgisi üye kaydına eklenir.']
+  ]
+ },
+ {
   version:'0.12.4',date:'2026-12-19',title:'Kesintisiz koşu',
   changes:[
    ['Hareket','Dört ayak koşusunun süre sınırı kalktı. G ile durup hemen yeniden koşabilirsin. Takla güç harcamıyor.'],

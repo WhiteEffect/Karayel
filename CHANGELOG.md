@@ -1,5 +1,15 @@
 # Karayel sürüm notları
 
+## 0.12.5 · İçgüdü ve oda bildirimleri
+
+2026-12-20
+
+- **Tıfıl** — R ile kükreyerek gücünü doldur. Sağ tıkla İçgüdü’yü kullan. Yavaşlatma kalkar, 5 saniye boyunca iki kat hızlı kazarsın. İz sür artık seni gizlemez.
+- **Oyuncular** — Tab listesinde en yüksek rütbe en üstte. Oyuna katılan ve oyundan ayrılan oyuncular sağ üstte görünür.
+- **Uçuş** — Havada bekleyen yetkilinin diğer oyuncuların ekranında düşmesine yol açan eşitleme sorunu giderildi.
+- **Arena** — Gece ve gündüz herkes için aynı anda değişir. Odaya sonradan girdiğinde de aynı gökyüzünü görürsün.
+- **Üye kaydı** — İnsan ve kurt boyaları, ekipman düzeni, portre ve lonca bilgisi üye kaydına eklenir.
+
 ## 0.12.4 · Kesintisiz koşu
 
 2026-12-19
