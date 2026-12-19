@@ -1,0 +1,24 @@
+{
+  "game": "Karayel",
+  "version": "0.12.0",
+  "date": "2026-12-19",
+  "title": "Duvar avı",
+  "changes": [
+    [
+      "Duvar dövüşü",
+      "Tutunurken pençeni kullanabilir, yukarıdaki bir kurda erişim mesafesinden vurabilirsin. Tutuş göstergesi azaldıkça hareketin yavaşlar. Yerde dinlenerek toparlanırsın."
+    ],
+    [
+      "Kamera",
+      "Köşelerden çıkış yumuşatıldı. Duvara tutunurken nişan yönü korunuyor. Birinci şahısta pençe izleri inceltildi."
+    ],
+    [
+      "Duyurular",
+      "Yetkililer renkli arena duyuruları gönderebilir. Sohbet komutları ve ceza menüsü aynı yetki kurallarını kullanır."
+    ],
+    [
+      "Künye",
+      "Oyuncu lisansı ve özgün içerikler için kullanım koşulları eklendi."
+    ]
+  ]
+}

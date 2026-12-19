@@ -1,0 +1,33 @@
+# Karayel · Kurt Arenası
+
+[![Karayel tanıtım filmi](kapak.jpg)](https://www.youtube.com/watch?v=ck6Wf9w5rE4)
+
+[Karayel](https://karayel.m-tr.com/)　•　[Filmi izle](https://www.youtube.com/watch?v=ck6Wf9w5rE4)　•　[Oyun rehberi](https://karayel.m-tr.com/#/rehber)　•　[Sürüm notları](CHANGELOG.md)
+
+Karayel, bilgisayar ve telefon tarayıcıları için geliştirilen bir arena oyunu. Sığınağın altındaki meydanda bir hedefin var. Sezonu en yüksek puanla tamamla.
+
+## İlk turun
+
+Alp ile madene in. Beş blok kırdığında ilk sezon puanını alırsın. Yaklaşan bir rakip görürsen Tıfıl’a dönüş. Duvara tutunup yukarı çıkabilir, pençenle karşılık verebilir veya cevherlerini satmak için sığınağa çekilebilirsin. Bir sonraki kararın meydandaki taç için dövüşmek mi, biraz daha altın biriktirmek mi?
+
+## Arenayı keşfet
+
+| Bölüm | İçerik |
+| --- | --- |
+| [Kurtlar](https://karayel.m-tr.com/#/kurtlar) | Her biri farklı yetenekler taşıyan 16 insan ve kurt ikilisi |
+| [Pençeler](https://karayel.m-tr.com/#/penceler) | Elektrik, ateş ve diğer vuruş etkileriyle 9 pençe |
+| [Dövmeler](https://karayel.m-tr.com/#/dovmeler) | 13 desen ve ayrı ayrı toplanan 65 parça |
+| [Sezon](https://karayel.m-tr.com/#/rehber/sezon/hesapla) | Av, taç ve madencilik puanı hesabı |
+| [Mobil](https://karayel.m-tr.com/#/rehber/mobil) | Dokunmatik hareket, nişan ve envanter kontrolleri |
+
+## Yayın durumu
+
+Oyun geliştirme aşamasında. Herkese açık çok oyunculu sunucunun açılışı [duyurularda](https://karayel.m-tr.com/#/duyurular) paylaşılacak. Yeni sürümlerin notlarını bu depodan ve [oyun sitesinden](https://karayel.m-tr.com/#/notlar) takip edebilirsin.
+
+Hata bildirirken oynadığın sürümü, cihazını ve hatayı tekrarlamak için izlediğin adımları ekle. Hesap bilgilerini veya güvenlik açıklarını herkese açık yazma. Özel bildirimler için [destek bölümünü](https://karayel.m-tr.com/support) kullan.
+
+## Kullanım hakları
+
+**WhiteEffect · M-TR Studios**
+
+Bu depo tanıtım ve sürüm takibi için yayımlanır. Karayel’in özgün kodu ve oyun varlıkları saklıdır. Kendi oynanış videolarını paylaşabilirsin. Ayrıntılar [oyuncu lisansında](LICENSE) ve [künye sayfasında](https://karayel.m-tr.com/#/lisanslar) yer alıyor.
