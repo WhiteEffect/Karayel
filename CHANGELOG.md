@@ -1,5 +1,13 @@
 # Karayel sürüm notları
 
+## 0.12.7 · Dönüşüm ve hızlı erişim
+
+2026-12-20
+
+- **Ekipman** — Kazmayı, kılıcı veya canı başka bir yuvaya taşıdığında diğer oyuncular kullandığın eşyayı doğru görür. Çanta düzenin sana özel kalır.
+- **Dönüşüm** — 16 formda dönüşürken can yüzdesi korunur. Karşı ekranda da dönüşüm hareketi görünür.
+- **Yetenekler** — Küreyi atmadan nişanı iptal ettiğinde diğer oyuncuların ekranındaki küre de söner. Sonradan katılanlar can kullanma hareketini görebilir.
+
 ## 0.12.6 · Antrenman odasında birlikte
 
 2026-12-20

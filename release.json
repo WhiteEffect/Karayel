@@ -1,24 +1,20 @@
 {
   "game": "Karayel",
-  "version": "0.12.6",
+  "version": "0.12.7",
   "date": "2026-12-20",
-  "title": "Antrenman odasında birlikte",
+  "title": "Dönüşüm ve hızlı erişim",
   "changes": [
     [
-      "Dövüş",
-      "Yakın dövüşte menzil ve engeller, tıkladığın anda gördüğün konumlara göre hesaplanır. Devam eden bir düelloya seyirci olarak girdiğinde kalan süreyi görürsün."
+      "Ekipman",
+      "Kazmayı, kılıcı veya canı başka bir yuvaya taşıdığında diğer oyuncular kullandığın eşyayı doğru görür. Çanta düzenin sana özel kalır."
     ],
     [
-      "Maden",
-      "Cevherler aynı anda yenilenir. İki oyuncu aynı damarı kazarsa ödülü bir kişi alır. Sonradan girenler de kazılan yerleri görür."
+      "Dönüşüm",
+      "16 formda dönüşürken can yüzdesi korunur. Karşı ekranda da dönüşüm hareketi görünür."
     ],
     [
-      "Lonca",
-      "Davet ve başvurular onayla sonuçlanır. Lonca rütben, öldürme serin ve son 12 kelle kaydın antrenman hesabında saklanır."
-    ],
-    [
-      "Oda yönetimi",
-      "Yetkililer odada duyuru yapabilir, anahtar dağıtabilir ve etkinlik başlatabilir. Geç katıldığında takımını ve kalan süreyi görürsün."
+      "Yetenekler",
+      "Küreyi atmadan nişanı iptal ettiğinde diğer oyuncuların ekranındaki küre de söner. Sonradan katılanlar can kullanma hareketini görebilir."
     ]
   ]
 }

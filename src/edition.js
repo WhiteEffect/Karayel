@@ -2,6 +2,14 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.7',date:'2026-12-20',title:'Dönüşüm ve hızlı erişim',
+  changes:[
+   ['Ekipman','Kazmayı, kılıcı veya canı başka bir yuvaya taşıdığında diğer oyuncular kullandığın eşyayı doğru görür. Çanta düzenin sana özel kalır.'],
+   ['Dönüşüm','16 formda dönüşürken can yüzdesi korunur. Karşı ekranda da dönüşüm hareketi görünür.'],
+   ['Yetenekler','Küreyi atmadan nişanı iptal ettiğinde diğer oyuncuların ekranındaki küre de söner. Sonradan katılanlar can kullanma hareketini görebilir.']
+  ]
+ },
+ {
   version:'0.12.6',date:'2026-12-20',title:'Antrenman odasında birlikte',
   changes:[
    ['Dövüş','Yakın dövüşte menzil ve engeller, tıkladığın anda gördüğün konumlara göre hesaplanır. Devam eden bir düelloya seyirci olarak girdiğinde kalan süreyi görürsün.'],

@@ -1,6 +1,6 @@
 // Public Server rooms are social practice sessions. Never promote browser
 // preferences or peer packets into the authoritative ranked account store.
-import {createWorld,join,tick,profile,types,action,safe,roomNotice} from './world.js'
+import {createWorld,join,tick,profile,types,action,safe,roomNotice,maxHp} from './world.js'
 import {mayFly} from './authority.js'
 import {companion,restoreLooks,validLook,lookCode} from './kin.js'
 import {library,validDesign} from './pelts.js'
@@ -29,14 +29,27 @@ const guildName=s=>typeof s==='string'&&/^[\p{L}0-9]{2,12}$/u.test(s)?s:''
 const guildRole=(name,rank)=>name&&[1,2,3].includes(rank)?rank:name?1:0
 const armor=plates=>Array.from({length:3},(_,i)=>plates?.[i]===true)
 const picture=s=>typeof s==='string'&&s.length<=5200&&/^data:image\/webp;base64,[a-zA-Z0-9+/]+={0,2}$/.test(s)
-const actions=/^(?:wolfRun|swap|transform|g|roll|grip|q|x|haste|roar|alt|altQ|altX|altZ|release|heal|slot:[0-5]|use:[0-5]|home|dance:(?:stop|[0-9]{1,2})|say:[^/\s][^<>]{0,116})$/u
+const actions=/^(?:wolfRun|f|1|2|g|roll|grip|q|x|haste|roar|alt|altQ|altX|altZ|release|cancelAim|heal|home|dance:(?:stop|[0-9]{1,2})|say:[^/\s][^<>]{0,116})$/u
+// Slots are personal. Broadcast the resolved action without disclosing the
+// player's inventory or looking up their slot against another layout.
+function wireKey(p,key){
+ if(p&&key==='heal'&&!p.healPoints)return ''
+ if(!p||typeof key!=='string'||!/^use:\d{1,2}$/.test(key))return key
+ const at=Number(key.slice(4)),item=p.grid[at]
+ if(item==='heal')return p.healPoints>0?'heal':''
+ if(item==='pick')return '2'
+ if(item==='sword')return '1'
+ if(!item&&at<6&&p.wolf)return 'f'
+ if(item?.[0]==='c'&&!p.wolf&&!p.swing&&!p.windup&&p.unlocked.includes(+item[1]))return 'f'
+ return ''
+}
 const validIndex=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
-function cleanInput(a){
+function cleanInput(a,actor){
  return {forward:bound(a.forward,-1,1),right:bound(a.right,-1,1),
   yaw:bound(a.yaw,-1e5,1e5),pitch:bound(a.pitch,-1.05,1.42),
   fire:a.fire===true,clicks:a.clicks>0?1:0,jump:a.jump===true,sprint:a.sprint===true,
   crouch:a.crouch===true,autoRun:a.autoRun===true,first:a.first===true,
-  keys:Array.isArray(a.keys)?a.keys.slice(0,6).filter(k=>typeof k==='string'&&k.length<=120&&actions.test(k)):[]}
+  keys:Array.isArray(a.keys)?a.keys.slice(0,6).map(k=>wireKey(actor,k)).filter(k=>typeof k==='string'&&k.length<=120&&actions.test(k)):[]}
 }
 function record(raw){
  const s=raw&&typeof raw==='object'?raw:{}
@@ -79,6 +92,7 @@ const ownerId='u1'
 export function publicRoom(account,onError=()=>{},clock=Date.now){
  const {api,id,name,save}=account,w=createWorld(),peers=new Map(),inputs={}
  w.botCount=0
+ w.practiceMember=id
  const me=join(w,id,name,save.kind,companion[save.kind],save)
  const combat=roomCombat(w,id,clock)
  const mines=w.roomMine=roomMine(w,id,api,clock)
@@ -116,12 +130,14 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
    return
   }
   if(q.kind!==data.kind)return
+  const previous=maxHp(q)
   q.outfit=validLook(data.outfit)?data.outfit:lookCode(q.hero,q.hero)
   q.design=validDesign(data.design)?data.design:''
   q.costume=validDesign(data.costume)?data.costume:''
   q.plates=armor(data.plates)
   q.marks=Array.from({length:5},(_,i)=>validIndex(data.marks?.[i],13)?data.marks[i]:-1)
   q.ink=q.marks[0]
+  if(maxHp(q)!==previous)q.hp=q.hp/previous*maxHp(q)
  }
  const receiveCard=packet=>receiveLook(packet,true)
  function savePortrait(){
@@ -173,8 +189,10 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   peer.duel=Array.isArray(data.duel)&&data.duel.length===3?data.duel:null
   const q=w.players[key]
   const kind=validIndex(data.kind,types.length)?data.kind:3
+  const before=maxHp(q)
   if(q.kind!==kind){q.design=q.costume='';q.outfit=lookCode(companion[kind],companion[kind]);q.veil=0}
   q.kind=kind;q.hero=companion[kind];q.wolf=data.wolf===true
+  if(maxHp(q)!==before)q.hp=q.hp/before*maxHp(q)
   q.slot=validIndex(data.slot,8)?data.slot:0
   q.claw=validIndex(data.claw,clawXP.length)?data.claw:0
   // Replicate the state, never a toggle command or a claimed rank. Lost
@@ -255,7 +273,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  api.start({version:release.version,mode:'practice'})
  const writer=memberWriter(account,()=>record({...profile(me),guildOwner:me.guildOwner,guildBook:me.guildBook}),onError)
  function send(a,at){
-  const seq=++number,input=cleanInput(a),pos=[me.x,me.y,me.z].map(n=>Math.round(n*100)/100)
+  const seq=++number,input=cleanInput(a,me),pos=[me.x,me.y,me.z].map(n=>Math.round(n*100)/100)
   combat.observe(id,seq,pos,input.yaw)
   const view=input.clicks?combat.visibleFrames():undefined
   if(input.clicks)a.sample={seq,view}
