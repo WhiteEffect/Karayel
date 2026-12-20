@@ -8,11 +8,11 @@ const historyMs=1100,maxFrames=64
 export function roomCombat(w,id,clock){
  const tracks=new Map()
  let pending=[]
- function observe(key,seq,pos,yaw){
+ function observe(key,seq,pos,yaw,pitch=0){
   let frames=tracks.get(key)
   if(!frames){frames=new Map();tracks.set(key,frames)}
   const at=clock()
-  frames.set(seq,{at,x:pos[0],y:pos[1],z:pos[2],yaw})
+  frames.set(seq,{at,x:pos[0],y:pos[1],z:pos[2],yaw,pitch})
   while(frames.size>maxFrames||at-frames.values().next().value.at>historyMs)
    frames.delete(frames.keys().next().value)
  }
@@ -37,7 +37,7 @@ export function roomCombat(w,id,clock){
     continue
    }
    if(!q||now-point.at>historyMs)continue
-   poses[key]={...point,id:key,wolf:q.wolf,slot:q.slot,dead:q.dead,flying:q.flying,
+   poses[key]={...point,id:key,wolf:q.wolf,slot:q.slot,dead:q.dead,flying:q.flying,crouch:q.crouch,gallop:q.gallop,
     court:q.court,side:q.side,climb:q.climb,shot:q.shot,dive:q.dive,slam:q.slam}
   }
   if(!sampledStrike(w,p,poses)&&!p.windup)p.windup=p.wolf?.11:.085

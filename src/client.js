@@ -805,6 +805,7 @@ function events(){
   }
   if(e.type==='hurt'){
    const local=player()
+   if(e.n>0)models[e.to]?.impact(performance.now()/1000)
    if(cfg.gore!==false&&!e.robot&&local&&first&&!orbit&&
       (own||e.msg===id&&e.hitY!=null&&Math.hypot(e.x-local.x,e.z-local.z)<3.35)){
     const side=own?Math.sin((e.yaw||0)+yaw):local.hand
@@ -1341,7 +1342,19 @@ function render(p,t,dt){
   cameraOccluded=extension<clearance*(cameraOccluded?.96:.72)
   if(cameraOccluded)models[id].root.visible=false
  }else cameraOccluded=false
- for(const q of Object.values(w.players))if(q!==p&&models[q.id]&&Math.hypot(cam.position.x-q.x,cam.position.z-q.z)<1.12&&Math.abs(cam.position.y-q.y-1.3)<1.63)models[q.id].root.visible=false
+ // Never hide a live opponent at contact. A delayed position update can
+ // briefly put the camera inside a torso. Keep the mesh outside the eye
+ // without moving the combat capsule or exposing a concealed opponent.
+ if(view)for(const key in w.players){
+  const q=w.players[key],root=models[key]?.root
+  if(q===p||!root?.visible||Math.abs(cam.position.y-q.y-1.3)>1.63)continue
+  const near=q.wolf?1.04:.66
+  const dx=root.position.x-cam.position.x,dz=root.position.z-cam.position.z
+  if(dx*dx+dz*dz>=near*near)continue
+  const d=Math.hypot(dx,dz)
+  root.position.x=cam.position.x+near*(d>.01?dx/d:Math.sin(yaw))
+  root.position.z=cam.position.z+near*(d>.01?dz/d:-Math.cos(yaw))
+ }
  arrangeTags()
  outline.visible=!centred&&!aiming&&!p.roll&&!p.shot&&!p.dive&&!p.gallop&&i>=0&&(p.wolf||p.slot===1)
  if(outline.visible){let c=columns[i];outline.position.set(c.x+.5,c.h-w.cut[i]+.11,c.z+.5)}

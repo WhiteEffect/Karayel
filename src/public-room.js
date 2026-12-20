@@ -226,7 +226,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
    if(!q.flying&&!q.skid&&Number.isFinite(data.vy)&&Math.abs(data.vy)<=45)q.vy=data.vy
    if(q.flying&&!data.input.jump&&!data.input.sprint)q.y=pos[1]
   }
-  if(!data.flying||q.flying)combat.observe(key,data.seq,pos,control.yaw)
+  if(!data.flying||q.flying)combat.observe(key,data.seq,pos,control.yaw,control.pitch)
   mines.observe(key,{...control,x:pos[0],y:pos[1],z:pos[2],wolf:q.wolf,slot:q.slot,kind})
   if(control.clicks)control.sample={seq:data.seq,view:data.view}
   q.afk=data.idleMs>=afkMs&&safe(q)
@@ -299,7 +299,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  function send(a,at){
   const seq=++number,input=cleanInput(a,me),pos=[me.x,me.y,me.z].map(n=>Math.round(n*100)/100)
   lastMotion=input
-  if(!me.dead)combat.observe(id,seq,pos,input.yaw)
+  if(!me.dead)combat.observe(id,seq,pos,input.yaw,input.pitch)
   const view=input.clicks?combat.visibleFrames():undefined
   if(input.clicks)a.sample={seq,view}
   const d=w.duels[me.court]

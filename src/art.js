@@ -766,6 +766,48 @@ function firstPick(parent){
  add('#8be6ea',0,.41,0,.057,.009,.057,0,0,0,round,rune)
  add.end();model.traverse(o=>{o.castShadow=false})
 }
+// Isolate each skin's colour, preserving its texture, tattoos and lighting.
+// Rigid armour keeps its shared materials and changes only instance colours.
+function hitTint(pivot){
+ const skins=[],parts=[]
+ function visit(o){
+  if(o.name==='held-tool')return
+  if(o.isMesh&&o.material.emissive&&!o.material.transparent){
+   if(o.isSkinnedMesh){
+    if(!o.userData.dynamicMaterial){
+     const src=o.material,copy=src.clone()
+     copy.onBeforeCompile=src.onBeforeCompile
+     const key=src.customProgramCacheKey()
+     copy.customProgramCacheKey=()=>key
+     o.material=copy;o.userData.dynamicMaterial=true
+    }
+    skins.push({o,base:o.material.color.clone(),glow:o.material.emissive.clone()})
+   }else if(o.isInstancedMesh&&o.instanceColor&&o.userData.rigid&&!o.userData.flex){
+    parts.push({o,base:o.instanceColor.array.slice()})
+   }
+  }
+  for(const child of o.children)visit(child)
+ }
+ visit(pivot)
+ let previous=0
+ return intensity=>{
+  if(intensity===previous)return
+  previous=intensity
+  const fade=1-.68*intensity
+  for(const {o,base,glow} of skins){
+   o.material.color.setRGB(base.r+.17*intensity,base.g*fade,base.b*fade)
+   o.material.emissive.setRGB(glow.r+.15*intensity,glow.g*fade,glow.b*fade)
+  }
+  for(const {o,base} of parts){
+   const rgb=o.instanceColor.array
+   for(let i=0;i<rgb.length;i+=3){
+    rgb[i]=base[i]+.32*intensity
+    rgb[i+1]=base[i+1]*fade;rgb[i+2]=base[i+2]*fade
+   }
+   o.instanceColor.needsUpdate=true
+  }
+ }
+}
 export function character(scene,p,self,{exportRig=false,gore=true,ownTag=false,unarmed=false,editable=false,viewModel=true}={}){
  const root=group(scene),roll=group(root,0,1,0),pivot=bone(roll,0,-1,0),wolf=p.wolf,k=wolf?p.kind:p.outfit==null?p.hero:lookBody(p.outfit)
  if(wolf&&!exportRig&&scene.userData.sky)root.userData.animatedBody=true
@@ -1110,7 +1152,10 @@ export function character(scene,p,self,{exportRig=false,gore=true,ownTag=false,u
  const effects=wolf?aura(root,k,c,wrists[1]):null
  const held=pivot.getObjectByName("held-tool")
  const casters=!exportRig&&scene.userData.sky?lightActor(root,pivot,hands):null
- return {root,marker,casters,wallName:tag?.wallName,roll,joints,flexDigits,paw(i,first){
+ let tint,hitAt=-Infinity
+ return {root,marker,casters,wallName:tag?.wallName,roll,joints,flexDigits,
+  impact(t){hitAt=t},
+  paw(i,first){
    if(wolf){
     const n=i*3+1,digit=fingers[n]
     return (first&&fpTips[n]||digit.joint).localToWorld(digit.end.clone())
@@ -1119,6 +1164,9 @@ export function character(scene,p,self,{exportRig=false,gore=true,ownTag=false,u
    return arm.localToWorld(new T.Vector3(side*.092,-1.09,-.274))
   },update(p,t,dt,first,tracked,hideFur=false,floorAt=null){
   injury?.(p.maimed)
+  const heat=p.dead||p.veil?0:1-T.MathUtils.smoothstep(t-hitAt,.045,.215)
+  if(heat&&!tint)tint=hitTint(pivot)
+  if(tint)tint(heat)
   if(wolf&&k!==4&&gore&&!exportRig){
    if((p.cuts||casters)&&!updateCuts&&!root.userData.releaseVeil)updateCuts=paintCuts({head,jaw,pivot,torso})
    updateCuts?.(p.cuts,!root.userData.releaseVeil)
@@ -1169,7 +1217,9 @@ export function character(scene,p,self,{exportRig=false,gore=true,ownTag=false,u
    const {lift,sweep,drop,flow}=swordBeat(p)
    const main=leftHand?0:1,dir=leftHand?-1:1,arm=arms[main]
    spine.rotation.y+=dir*(.58*sweep-.21*lift)
-   spine.rotation.x-=.19*drop
+   spine.rotation.x-=.29*drop
+   pivot.position.z-=.092*drop
+   pivot.position.y-=.037*drop
    arm.rotation.set(.29+1.27*lift-.42*drop-.54*p.pitch,dir*(-.29+1.54*sweep-.31*lift),dir*(.168+.44*lift),'YXZ')
    elbows[main].rotation.x=.45+.36*lift-.25*flow
    arms[1-main].rotation.x+=.5*drop-.36*lift
@@ -1243,7 +1293,8 @@ export function character(scene,p,self,{exportRig=false,gore=true,ownTag=false,u
     const u=1-Math.min(1,p.skid/skidSeconds),s=Math.sin(p.yaw),c=Math.cos(p.yaw)
     const back=(c*p.kz-s*p.kx)/force,side=(c*p.kx+s*p.kz)/force
     flinch=Math.sin(Math.PI*Math.sqrt(u))
-    spine.rotation.x+=.18*back*flinch
+    spine.rotation.x+=(wolf?.18:.27)*back*flinch
+    if(!wolf)neck.rotation.x+=.12*back*flinch
     spine.rotation.z-=.17*side*flinch
     for(let i=0;i<2;i++){
      legs[i].rotation.x+=(i?.21:-.07)*back*flinch
@@ -1274,7 +1325,7 @@ export function character(scene,p,self,{exportRig=false,gore=true,ownTag=false,u
     if(!wolf&&p.slot===0){
      const {lift,sweep,drop,flow}=swordBeat(p)
      h.rotation.set(-.37-1.02*drop+.29*lift,2.57+.46*sweep,-.035-.55*lift+.87*sweep+.04*walk,'ZXY')
-     h.position.set(.46+.08*lift-.49*sweep,-.46+.17*lift+.104*drop+.014*walk,-.83-.27*flow)
+     h.position.set(.46+.08*lift-.49*sweep,-.46+.17*lift+.104*drop+.014*walk,-.83-.27*flow-.105*drop)
     }
     if(!wolf&&p.slot===1){
      const {wind,impact}=pickBeat(p)

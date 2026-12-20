@@ -2,6 +2,14 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.17',date:'2026-12-20',title:'Kılıç düelloları ve takla serileri',
+  changes:[
+   ['Kılıç','Rakibe yaklaşırken kılıçla koşu yavaşlar. Karşı karşıya geldiğinde rakibin içinden geçmeden yana sıyrılabilirsin. Nişangâhtaki hedefe öncelik verilir.'],
+   ['Darbe','İnsan ve kurt yaklaştığında ekrandan kaybolmaz. İsabet alan karakter kısa süre kızarır. Kılıç savururken gövde öne eğilir.'],
+   ['Takla','Aynı rakibe tek taklada üçe kadar darbe vurabilirsin. İlk darbeden sonra her temasın temel hasarı yarıya iner. Gülle hücumu ilk rakipte durur.']
+  ]
+ },
+ {
   version:'0.12.16',date:'2026-12-20',title:'Taklada pençe teması',
   changes:[
    ['Takla','Havada sağ veya sol pençen rakibe değdiğinde darbe o anda işler. Aynı taklada iniş hasarı o rakibe tekrar uygulanmaz. Dönüş boyunca korunursun.'],
