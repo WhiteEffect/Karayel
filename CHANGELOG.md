@@ -1,5 +1,18 @@
 # Karayel sürüm notları
 
+## 0.12.13 · Arena herkese açık
+
+2026-12-20
+
+- **Giriş** — Karayel hesabınla giriş yapman yeterli. Davet anahtarı gerekmiyor.
+- **Seviye** — Renkli seviye ve yetkili etiketleri artık karakterin üzerinde, sohbette ve oyuncu listesinde. En yüksek seviye 120.
+- **Sohbet** — Yetkililer /sohbetsil komutuyla odadaki sohbeti temizleyebilir.
+- **Dövüş** — Kılıç ve pençe darbeleri rakibi yukarı savurur. Mesafeyi koruyup ikinci darbeyi havada vurabilirsin.
+- **Hareket** — İki bacak karşılıklı salınıyor. Koşu, duruş ve yön değişiklikleri rakibin ekranına daha sık iletiliyor.
+- **Yönetim** — Susturma ve giriş yasakları hesaplara kaydedilir. Yetkili oyundan çıksa da ceza, süresi dolana veya kaldırılana kadar geçerlidir.
+- **Cezalar** — Sitedeki Cezalar bölümünde arena işlemlerini, bitiş zamanını ve kaldırılan cezaları görebilirsin.
+- **Envanter** — Rakipten aldığın ganimetin maden yığınlarına sığmayan kısmı yeniden girişte de çantanda kalır.
+
 ## 0.12.11 · Kamera, ses ve arka planda savaş
 
 2026-12-20

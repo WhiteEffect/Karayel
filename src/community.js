@@ -2,7 +2,7 @@ import {rankOf,rankNames,rankColors} from './authority.js'
 import {bountyFor} from './recovery.js'
 import {heroes,lookFace,appearance} from './kin.js'
 import {types} from './world.js'
-import {progress} from './level.js'
+import {progress,shownLevel,levelColor,levelCap} from './level.js'
 import {stars} from './social.js'
 
 const playerNames=new Intl.Collator('tr',{numeric:true})
@@ -52,6 +52,16 @@ export function writeChat(node,messages,now=0,history=false){
    row.addEventListener('animationend',()=>row.remove(),{once:true})
   }
   row.className=(history?'history ':'')+'talkLine'+(m.system?' systemLine':'')
+  if(!m.system&&m.level){
+   const level=document.createElement('b')
+   level.textContent='[Lv. '+m.level+'] ';level.style.color=levelColor(m.level)
+   row.append(level)
+   if(m.rank&&rankNames[m.rank]){
+    const rank=document.createElement('b')
+    rank.style.color=rankColors[m.rank];rank.textContent='['+rankNames[m.rank]+'] '
+    row.append(rank)
+   }
+  }
   if(m.team){const tag=document.createElement('i');tag.textContent='Lonca ';row.append(tag)}
   const name=document.createElement('b')
   name.textContent=(m.guild?'['+m.guild+'] ':'')+m.name
@@ -70,12 +80,12 @@ function playerRow(q,self){
  row.dataset.rank=rank
  row.style.setProperty('--role',rank?rankColors[rank]:q.bot?'#c5b398':q.side===0?'#ff867a':q.side===1?'#ffcc5a':'#f5e2c0')
  const wolf=types[q.kind]?q.kind:3
- const {level,earned,needed}=progress(q.xp)
+ const {earned,needed}=progress(q.xp),level=shownLevel(q)
  const guild=q.roomGuild??q.guild,guildRank=q.roomGuildRank??q.guildRank
  const wanted=bountyFor(q)
  row.innerHTML='<canvas class="beastPic" width="112" height="112"></canvas><div class="memberName"><b></b><small></small></div>'+
-  '<strong></strong><div class="memberLevel"><span>LVL '+(q.roomLevel??level)+'</span>'+
-  (self?'<small>'+earned+' / '+needed+' XP</small><i><em style="width:'+100*earned/needed+'%"></em></i>':'')+'</div>'
+  '<strong></strong><div class="memberLevel"><span style="color:'+levelColor(level)+'">LVL '+level+'</span>'+
+  (self?'<small>'+(level===levelCap?'MAKSİMUM':earned+' / '+needed+' XP')+'</small><i><em style="width:'+100*earned/needed+'%"></em></i>':'')+'</div>'
  const tile=row.querySelector('canvas')
  tile.dataset.member=q.id
  tile.member=q

@@ -224,13 +224,23 @@ if(inPublicRoom){
    const done=window.karayelFinish()
    modal(reason==='ban'?'Giriş engellendi':'Oturum kapatıldı',
     '<p>'+(reason==='network'?'Oda bağlantısı yenilenemedi. Tekrar giriş yap.':reason==='ban'?'Bu oda için giriş yasağın var.':'Yönetim oda bağlantını sonlandırdı.')+'</p><button data-do="reloadRoom">Yeniden bağlan</button>')
-   Promise.resolve(done).finally(()=>window.ZonelyMinigame.disconnect())
+   Promise.resolve(done).finally(()=>window.ZonelyMinigame.disconnect(reason))
   }
   $('name').value=cfg.name=account.name
   cfg.remote=account.save
   startGame()
- }).catch(()=>{
+ }).catch(error=>{
   $('preparing').hidden=true
+  if(error.message==='outdated-host'){
+   modal('Oyun sayfası güncellendi','<p>Ceza kayıtlarına bağlanmak için oyun sayfasını yenile.</p><button data-do="reloadRoom">Yenile</button>')
+   return
+  }
+  if(['banned','discipline'].includes(error.message)){
+   window.ZonelyMinigame.disconnect?.(error.message==='banned'?'ban':'discipline')
+   const blocked=error.message==='banned'
+   modal(blocked?'Giriş engellendi':'Oturum doğrulanamadı','<p>'+(blocked?'Arena giriş yasağın devam ediyor.':'Ceza bilgileri alınamadı. Tekrar dene.')+'</p><button data-do="reloadRoom">Yeniden dene</button>')
+   return
+  }
   modal('Üye oturumu gerekli','<p>Oyuncu kaydın okunamadı. Hesabını kontrol edip yeniden dene.</p><button data-do="reloadRoom">Yeniden dene</button>')
  })
 }else if(hosted){
@@ -283,7 +293,7 @@ document.addEventListener('click',e=>{
  if(key==='quality'){elapsed=samples=headroom=0;renderScale=1;cfg.quality=nextPreset(cfg.quality);nextShadow=0;if(renderer)renderer.shadowMap.enabled=cfg.quality>=.9;resize();open('settings');save()}
  if(key==='full'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()?.catch(()=>{})}
  if(['fly','lens','podium'].includes(key)){close();keys.push(key);return}
- if(key.startsWith('staff:')){
+ if(key.startsWith('staff:')||key==='say:/sohbetsil'){
   if(b.hasAttribute('data-check')&&!b.dataset.confirm){
    const old=b.textContent
    b.dataset.confirm='yes';b.textContent=old+' · Onayla'
@@ -1225,14 +1235,14 @@ function render(p,t,dt){
   }
   if(actor.marker){
    const range=d
-   actor.marker.visible=!readout.hidden&&range<44&&!q.dead&&(q.id!==id||!view&&bountyFor(q)>0)
+   actor.marker.visible=!readout.hidden&&range<44&&!q.dead&&(q.id!==id||!view&&(rankOf(q)>0||bountyFor(q)>0))
    if(actor.wallName)actor.wallName.visible=safe(p)===safe(q)&&range>2&&!p.dead
    // Limit each tag's projected width even when the camera passes a face.
    const depth=Math.max(.15,range+(view?0:boom*.58))
    const scale=Math.min(6.8,(range+4)*.217,depth*Math.tan(cam.fov*Math.PI/360)*.58)
-   actor.marker.position.y=actor.marker.userData.height-(q.id===id?.54:0)
+   actor.marker.position.y=actor.marker.userData.height-(q.id===id?.36:0)
    const urgent=q.hp/maxHp(q)<=.25
-   const size=q.id===id?1.66:scale*(urgent?1.04:1)
+   const size=q.id===id?1.96:scale*(urgent?1.04:1)
    actor.marker.scale.set(size,size*224/512,1)
   }
   const elapsedPose=Math.min(.14,actor.lastPose?t-actor.lastPose:dt)

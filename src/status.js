@@ -4,7 +4,7 @@ import {maxHp,hiddenFrom,safe,stations,ground,types} from './world.js'
 import {cameraHit} from './collision.js'
 import {crouchDrop} from './stance.js'
 import {rankOf,rankNames} from './authority.js'
-import {progress} from './level.js'
+import {shownLevel} from './level.js'
 import {release} from './edition.js'
 import {heroes} from './kin.js'
 
@@ -86,11 +86,11 @@ export function battleReadout(){
   who=q?.id||''
   if(!q)return
   const max=maxHp(q),value=Math.ceil(q.hp)
-  const key=[q.id,q.name,q.kind,q.hero,q.wolf,rankOf(q),q.xp].join('|')
+  const key=[q.id,q.name,q.kind,q.hero,q.wolf,rankOf(q),shownLevel(q)].join('|')
   if(previous!==key){
    previous=key
    title.textContent=q.name
-   role.textContent=[rankOf(q)?rankNames[rankOf(q)]:q.bot?'Bot':'',q.wolf?types[q.kind].name:heroes[q.hero],'Sv. '+progress(q.xp).level].filter(Boolean).join('  ·  ')
+   role.textContent=[rankOf(q)?rankNames[rankOf(q)]:q.bot?'Bot':'',q.wolf?types[q.kind].name:heroes[q.hero],'Sv. '+shownLevel(q)].filter(Boolean).join('  ·  ')
    $('enemyPic').dataset.member=q.id
   }
   const fresh=value+' / '+max

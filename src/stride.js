@@ -85,7 +85,9 @@ export function humanStride(j,p){
    const pitch=(heel-toe-.7*lift*(1-smoothstep(recover,.25,.76)))*weight*(1-.76*abs(side))*(forward<0?-.42:1)
    const sole=Math.max(.105*sin(pitch),-.215*sin(pitch),0)
    const hip=legs[i].position.x
-   const stride=span*sweep
+   // Give the boots an opposing pendulum arc, preserving heel contact
+   // during the support part of each stride.
+   const stride=span*(.52*sweep+.58*cos(phase+i*PI+PI*(.5-stance)))
    // Keep two separate foot lanes when shuffling sideways.
    const shuffle=side*(.132*sweep)
    const x=hip+sign*(.045*idle+.012*weight+.041*lift*weight+.103*abs(side))+shuffle

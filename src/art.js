@@ -207,6 +207,7 @@ export function clear(g){
 }
 import {stars} from './social.js'
 import {rankOf,rankNames,rankColors} from './authority.js'
+import {shownLevel,levelColor} from './level.js'
 // The second pass draws only the name on pixels occluded by opaque geometry.
 function nameplate(root,y,own=false){
  const canvas=document.createElement('canvas')
@@ -240,19 +241,26 @@ function nameplate(root,y,own=false){
   const rank=rankOf(p)
   const guild=p.roomGuild??p.guild,guildRank=p.roomGuildRank??p.guildRank
   const subtitle=[rank?rankNames[rank]:'',guild?stars(guildRank)+' '+guild:''].filter(Boolean).join('  |  ')
-  const key=[rank,p.name,guild,guildRank,hp,max,p.bot,weak,critical,reward,tag].join('|')
+  const lvl=shownLevel(p),levelTag='Lv. '+lvl
+  const key=[lvl,rank,p.name,guild,guildRank,hp,max,p.bot,weak,critical,reward,tag].join('|')
   if(last===key)return
   last=key
   ctx.clearRect(0,0,512,224)
   if(reward){
-   const top=own?84:subtitle?0:52
+   const top=0
    ctx.beginPath()
    for(const [x,y] of [[39,0],[473,0],[496,26],[473,52],[39,52],[16,26]])ctx.lineTo(x,y+top)
    ctx.closePath();ctx.fillStyle='#561611ed';ctx.fill()
    ctx.strokeStyle='#e99f4e';ctx.lineWidth=3;ctx.stroke()
    text('KELLE  ·  '+reward+' ALTIN',top+39,37,'#ffdc85',423)
   }
-  if(own){map.needsUpdate=true;return}
+  if(own){
+   const offset=reward?100:84
+   ctx.fillStyle='#0b0808b8';ctx.fillRect(8,offset-42,496,104)
+   text(levelTag+(guild?'  ·  '+guild:''),offset,37,levelColor(lvl))
+   text((rank?rankNames[rank]+'  ':'')+p.name,offset+46,42,rank?rankColors[rank]:'#f2f8ff')
+   map.needsUpdate=true;return
+  }
   wallName.position.y=(112-(reward?60:30)-84)/224
   if(wallKey!==tag+p.name){
    wallKey=tag+p.name;wallText.clearRect(0,0,512,80)
@@ -265,10 +273,17 @@ function nameplate(root,y,own=false){
   ctx.save();ctx.translate(0,reward?60:30)
   const label=(tag||(p.bot?'BOT · ':''))+p.name
   ctx.font='bold 48px Consolas, monospace'
-  const width=Math.min(510,Math.max(180,ctx.measureText(label).width+32,subtitle.length*21+32))
+  const width=Math.min(510,Math.max(180,ctx.measureText(label).width+32,subtitle.length*20+levelTag.length*19+48))
   ctx.fillStyle='#0b0808b8'
-  ctx.fillRect(256-width*.5,subtitle?6:52,width,subtitle?158:112)
-  if(subtitle)text(subtitle,42,36,rank?rankColors[rank]:'#ffd282')
+  ctx.fillRect(256-width*.5,6,width,158)
+  ctx.save()
+  ctx.font='bold 34px Consolas, monospace'
+  const lw=ctx.measureText(levelTag).width,sw=subtitle?ctx.measureText(subtitle).width+23:0
+  ctx.translate(256,0);ctx.scale(Math.min(1,(width-18)/(lw+sw)),1)
+  ctx.translate(-256-sw/2,0)
+  text(levelTag,42,34,levelColor(lvl))
+  if(subtitle){ctx.translate((lw+sw+23)/2,0);text(subtitle,42,34,rank?rankColors[rank]:'#ffd282',sw)}
+  ctx.restore()
   text(label,98,48,side||(rank?rankColors[rank]:critical?'#ff9184':weak?'#ffc082':p.bot?'#ffd7b2':'#f2f8ff'))
   const x=256-String(hp).length*15
   ctx.save()

@@ -9,9 +9,13 @@ export function restoreXp(save){
  return count(xp)
 }
 export const threshold=level=>25*(level-1)*(level+2)
-export const levelOf=xp=>Math.floor((Math.sqrt(9+4*count(xp)/25)-1)/2)
+export const levelCap=120
+export const levelOf=xp=>Math.min(levelCap,Math.floor((Math.sqrt(9+4*count(xp)/25)-1)/2))
+export const shownLevel=p=>Math.min(levelCap,count(p.roomLevel)||levelOf(p.xp))
+export const levelColor=level=>level>=120?'#ffbd38':level>=100?'#ff797e':level>=80?'#da9aff':level>=60?'#8dbfff':level>=40?'#55ead9':level>=20?'#a6ef8e':'#e1d6c2'
 export function progress(xp){
  const level=levelOf(xp),base=threshold(level)
+ if(level===levelCap)return {level,earned:base,needed:base}
  return {level,earned:count(xp)-base,needed:threshold(level+1)-base}
 }
 export function awardXp(p,event,amount){

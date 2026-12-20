@@ -22,9 +22,9 @@ Alp ile madene in. Beş blok kırdığında ilk sezon puanını alırsın. Yakla
 
 ## Yayın durumu
 
-Oyun geliştirme aşamasında. Herkese açık çok oyunculu sunucunun açılışı [duyurularda](https://karayel.m-tr.com/#/duyurular) paylaşılacak. Yeni sürümlerin notlarını bu depodan ve [oyun sitesinden](https://karayel.m-tr.com/#/notlar) takip edebilirsin.
+Karayel hesabınla [giriş yap](https://karayel.m-tr.com/login) ve [Oyna](https://karayel.m-tr.com/#/oyna) sayfasından arenaya katıl. 0.12.13 sürümünden itibaren davet anahtarı gerekmiyor. Eski davet ekranı açıksa sayfayı bir kez yenile.
 
-Kapalı test için hazırlanan sürüm Zonely Public Server ile çalışır. Oda açıldığında [Oyna](https://karayel.m-tr.com/#/oyna) sayfasından katılabilirsin. Test ilerlemesi sezon dışıdır. Davet anahtarını yalnızca resmî Karayel sayfasında kullan. Hata raporlarına anahtarlarını veya giriş bilgilerini ekleme.
+Arena, Zonely Public Server üzerinden çalışır. Oyun duyurularını [sitede](https://karayel.m-tr.com/#/duyurular), sürüm notlarını [güncellemelerde](https://karayel.m-tr.com/#/notlar) bulabilirsin.
 
 Hata bildirirken oynadığın sürümü, cihazını ve hatayı tekrarlamak için izlediğin adımları ekle. Hesap bilgilerini veya güvenlik açıklarını herkese açık yazma. Özel bildirimler için [destek bölümünü](https://karayel.m-tr.com/support) kullan.
 
@@ -40,7 +40,7 @@ Karayel'in [tarayıcı kodu](src/) inceleme amacıyla yayımlanıyor. Aşağıda
 | Arayüz | [Envanter](src/inventory.js) ve [topluluk ekranları](src/community.js) |
 | Kapalı test | [Oda bağlantısı](src/public-room.js), [üye kayıtları](src/room-records.js) ve [sürüm doğrulama](src/room-loader.js) |
 
-Bu kod, özgün görseller, modeller, sesler ve sunucu bileşenleri olmadan tam oynanabilir paket oluşturmaz. Kapalı test istemcisi ayrı bir dalda şifrelenmiş olarak dağıtılır. Test davetleri, hesap bilgileri ve sunucu anahtarları bu depoda paylaşılmaz.
+Bu kod, özgün görseller, modeller, sesler ve sunucu bileşenleri olmadan tam oynanabilir paket oluşturmaz. Üye istemcisi ayrı bir dalda şifrelenmiş olarak dağıtılır. Hesap bilgileri ve özel anahtarlar bu depoda paylaşılmaz.
 
 [Oda başlatıcısı](launcher/Baslatici.html) imzalı sürüm kaydını okur. İstemci paketi indirilir ve bütünlüğü denetlenir. Daha yeni bir sürüm hazırlandığında oyuncuya kapanıştan 15 saniye önce haber verilir. Tanıtım sayfasındaki düzenlemeler, oyun sürümünü değiştirmez.
 

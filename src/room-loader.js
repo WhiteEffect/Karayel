@@ -3,7 +3,6 @@
 const api=window.ZonelyMinigame
 const root='https://raw.githubusercontent.com/WhiteEffect/Karayel/arena/'
 const text=document.getElementById('state'),form=document.getElementById('start')
-const field=document.getElementById('key'),pick=form.querySelector('[type=file]')
 const progress=form.querySelector('progress'),button=form.querySelector('button')
 const decode=new TextDecoder(),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 const utf=s=>new TextEncoder().encode(s)
@@ -94,40 +93,23 @@ async function updates(current,pass){
   }catch{ /* Retry later. An unreachable host must not end a match. */ }
  }
 }
-let cached
-field.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat)button.click()}
-button.onclick=async e=>{
- e.preventDefault()
+async function openArena(){
  if(button.disabled)return
- button.disabled=true;progress.hidden=false;progress.value=0
+ button.disabled=true;button.hidden=true;progress.hidden=false;progress.value=0
  try{
-  const invite=field.value.trim()
-  field.value=''
-  if(!/^[\w-]{43}$/.test(invite))throw Error('password')
-  const pass=await crypto.subtle.importKey('raw',bytes(invite.replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-GCM',false,['decrypt'])
-  text.textContent='Sürüm doğrulanıyor…'
-  const file=pick.files[0]
-  if(!cached||cached.file!==file){
-   if(file){
-    need(file.size<100004096)
-    const all=new Uint8Array(await file.arrayBuffer()),pos=all.indexOf(10)
-    need(pos>0&&pos<4096)
-    cached={file,m:await signed(decode.decode(all.subarray(0,pos))),data:all.subarray(pos+1)}
-   }else{
-    const m=await latest()
-    text.textContent='Karayel '+m.version+' indiriliyor…'
-    cached={file,m,data:await download(m,n=>progress.value=n)}
-   }
-  }
+  const access=await api.memberContent()
+  need(typeof access==='string'&&/^[\w-]{43}$/.test(access))
+  const pass=await crypto.subtle.importKey('raw',bytes(access.replace(/-/g,'+').replace(/_/g,'/')+'='),'AES-GCM',false,['decrypt'])
+  const m=await latest()
+  text.textContent='Karayel '+m.version+' yükleniyor…'
+  const plain=await unseal(m,await download(m,n=>progress.value=n),pass)
   progress.value=1
-  const m=cached.m,plain=await unseal(m,cached.data,pass)
-  cached=null
   text.textContent='Arena hazırlanıyor…'
   await unpack(plain)
   updates(m,pass)
  }catch(err){
-  text.textContent=err.message==='password'?'Davet anahtarını kontrol et.':err.message==='verify'?'Paket doğrulanamadı. Oyun açılmadı.':'Paket alınamadı. Tekrar dene veya imzalı .kar dosyasını seç.'
-  button.disabled=false;progress.hidden=true
+  text.textContent=err.message==='verify'?'Paket doğrulanamadı. Oyun açılmadı.':'Oyun yüklenemedi. Sayfayı yenile veya tekrar dene.'
+  button.disabled=false;button.hidden=false;progress.hidden=true
  }
 }
 async function init(){
@@ -136,8 +118,10 @@ async function init(){
  try{
   const {player}=await api.identity.get()
   if(!player||player.player_type==='guest'||!(Number(player.user_id)>0))throw Error()
-  text.textContent='Hoş geldin, '+player.username+'.'
+  text.textContent='Arena yükleniyor…'
   form.hidden=false
+  button.onclick=openArena
+  await openArena()
  }catch{text.textContent='Odaya girmek için site hesabınla giriş yap.'}
 }
 init()

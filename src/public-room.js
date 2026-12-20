@@ -1,10 +1,11 @@
 // Public Server rooms are social practice sessions. Never promote browser
 // preferences or peer packets into the authoritative ranked account store.
 import {createWorld,join,tick,profile,types,action,safe,roomNotice,maxHp,idleShelter} from './world.js'
-import {mayFly} from './authority.js'
+import {mayFly,banned} from './authority.js'
+import {checkDiscipline} from './room-discipline.js'
 import {companion,restoreLooks,validLook,lookCode} from './kin.js'
 import {library,validDesign} from './pelts.js'
-import {levelOf} from './level.js'
+import {levelOf,levelCap} from './level.js'
 import {points} from './season.js'
 import {capacity} from './pack.js'
 import {release} from './edition.js'
@@ -67,7 +68,7 @@ function record(raw){
  out.inkParts=Array.from({length:5},(_,i)=>count(s.inkParts?.[i])&8191)
  out.marks=out.inkParts.map((bits,i)=>validIndex(s.marks?.[i],13)&&bits&(1<<s.marks[i])?s.marks[i]:-1)
  out.stacks=Array.from({length:4},(_,i)=>Math.min(1e6,count(s.stacks?.[i])))
- out.bag=out.stacks.reduce((n,v,i)=>n+v*[3,6,12,20][i],0)
+ out.bag=Math.max(count(s.bag),out.stacks.reduce((n,v,i)=>n+v*[3,6,12,20][i],0))
  out.guild=guildName(s.guild)
  out.guildRank=guildRole(out.guild,s.guildRank)
  Object.assign(out,guildSave(s))
@@ -88,8 +89,8 @@ export async function publicAccount(api){
   return {id,name,api,official:true}
  }
  // A failed read must not overwrite an existing account with an empty profile.
- const state=await readMemberState(api,id,record)
- return {id,name,...state,api}
+ const [state,ledger]=await Promise.all([readMemberState(api,id,record),checkDiscipline(api,id)])
+ return {id,name,...state,api,ledger}
 }
 const afkMs=60000,dropMs=120000
 // Scoped to the Karayel room's verified member identities. Never read role claims from a save or input.
@@ -113,9 +114,10 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  const retired=new Map()
  mines.advance(serverNow())
  me.roomOwner=id===ownerId
- const controls=roomControls(w,me,api,member,peers,ownerId,account.onExit)
+ const controls=roomControls(w,me,api,member,peers,ownerId,account.onExit,account.ledger)
  const guild=roomGuild(w,me,api,save,member,peers)
  let lastSend=-100,lastWrite=0,number=0,closed=false
+ let lastMotion
  let lastActive=clock(),background=false,pulseTimer,lastYaw,lastPitch
  let lastSim=0,lastPulse=0,pumping=false
  let portrait='',savedPortrait='',portraitQueue=Promise.resolve()
@@ -137,7 +139,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   if(closed||!peer||data?.version!==release.version||session&&peer.session&&peer.session!==session)return
   const q=w.players[key]
   if(card){
-   q.roomLevel=Math.max(1,Math.min(10000,count(data.level)))
+   q.roomLevel=Math.max(1,Math.min(levelCap,count(data.level)))
    q.roomGuild=guildName(data.guild);q.roomGuildRank=guildRole(q.roomGuild,data.guildRank)
    return
   }
@@ -170,7 +172,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  }
  const receive=({sender,data,session_id:session}={})=>{
   const key=member(sender),name=safeName(sender?.username)
-  if(closed||!key||key===id||!name||data?.version!==release.version||!data.input||!Array.isArray(data.pos))return
+  if(closed||!key||key===id||!name||data?.version!==release.version||!data.input||!Array.isArray(data.pos)||banned(w,key))return
   const pos=data.pos
   if(pos.length!==3||!pos.every(n=>Number.isFinite(n)&&Math.abs(n)<512)||!count(data.seq))return
   const at=clock()
@@ -216,8 +218,11 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   const flying=data.flying===true&&mayFly(q)
   if(flying!==!!q.flying&&mayFly(q))action(w,q,'fly')
   if(!q.dead&&(!data.flying||q.flying)){
-   const blend=Math.hypot(q.x-pos[0],q.y-pos[1],q.z-pos[2])>3?1:.42
+   const snap=Math.hypot(q.x-pos[0],q.y-pos[1],q.z-pos[2])>3
+   // Don't rewind the recoil with samples already in transit when a hit landed.
+   const blend=snap?1:q.skid?.16:.63
    q.x+=(pos[0]-q.x)*blend;q.y+=(pos[1]-q.y)*blend;q.z+=(pos[2]-q.z)*blend
+   if(!q.flying&&!q.skid&&Number.isFinite(data.vy)&&Math.abs(data.vy)<=45)q.vy=data.vy
    if(q.flying&&!data.input.jump&&!data.input.sprint)q.y=pos[1]
   }
   if(!data.flying||q.flying)combat.observe(key,data.seq,pos,control.yaw)
@@ -291,6 +296,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  const writer=memberWriter(account,()=>record({...profile(me),guildOwner:me.guildOwner,guildBook:me.guildBook}),onError)
  function send(a,at){
   const seq=++number,input=cleanInput(a,me),pos=[me.x,me.y,me.z].map(n=>Math.round(n*100)/100)
+  lastMotion=input
   if(!me.dead)combat.observe(id,seq,pos,input.yaw)
   const view=input.clicks?combat.visibleFrames():undefined
   if(input.clicks)a.sample={seq,view}
@@ -298,7 +304,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   const duel=d?.phase==='fight'?[me.court,d.ids.find(k=>k!==id),Math.round(serverNow()+1000*d.left)]:undefined
   api.event(topic,{version:release.version,seq,input,view,duel,life:life.snapshot(),flying:!!me.flying&&mayFly(me),
    background,idleMs:Math.max(0,Math.min(afkMs,at-lastActive)),
-   pos,kind:me.kind,wolf:me.wolf,claw:me.claw,slot:me.slot})
+   pos,vy:Math.round(me.vy*100)/100,kind:me.kind,wolf:me.wolf,claw:me.claw,slot:me.slot})
  }
  // Spectators may arrive in the middle of a duel. Only follow a timer
  // that both opponents independently report for the same observed pair.
@@ -351,6 +357,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   w.month=month(new Date(serverTime))
   renew(me,w.month)
   for(const [key,peer] of peers){
+   if(w.sanctions?.length&&banned(w,key)){remove(key,true,false);continue}
    if(at-Math.max(peer.at,peer.confirmed)>dropMs){remove(key,true,false);continue}
    const q=w.players[key]
    if(at-peer.at>380||w.time-peer.seen>.38){
@@ -360,7 +367,13 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   }
   const toggleFlight=a.keys.includes('fly')&&mayFly(me)
   const flightInput=toggleFlight&&cleanInput(a)
-  if(!background&&!toggleFlight&&(now-lastSend>=95||a.clicks||a.keys.length)){
+  // Forward discrete transitions on the next frame. Quantize analogue axes
+  // so a thumbstick cannot send a packet on every animation frame.
+  const changed=!lastMotion||Math.sign(a.forward||0)!==Math.sign(lastMotion.forward)||
+   Math.sign(a.right||0)!==Math.sign(lastMotion.right)||!!a.jump!==lastMotion.jump||
+   !!a.sprint!==lastMotion.sprint||!!a.crouch!==lastMotion.crouch||!!a.fire!==lastMotion.fire
+  const moving=a.forward||a.right||me.vy||me.skid||me.roll||me.gallop||me.launch||me.climb
+  if(!background&&!toggleFlight&&(now-lastSend>=(moving?48:95)||changed&&now-lastSend>=16||a.clicks||a.keys.length)){
    lastSend=now
    send(a,at)
   }
@@ -385,7 +398,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   shareLook(now)
   if(now-lastWrite>5000){lastWrite=now;flush()}
  }
- const flush=()=>Promise.all([writer.flush(),savePortrait()])
+ const flush=()=>Promise.all([writer.flush(),savePortrait(),controls.settled()])
  return {world:w,flush,history:writer.rows,portrait(image,original){
   if(closed||!picture(image))return
   if(image!==portrait){portrait=image;checkLook=0}
@@ -426,13 +439,13 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  },close(){
   if(closed)return Promise.all([writer.close(),portraitQueue])
   closed=true;clearInterval(pulseTimer)
-  controls.close()
+  const closing=controls.close()
   guild.close()
   api.off('bridge:ready',ready);api.off('bridge:error',lost)
   api.off(topic,receive);api.off(leave,onLeave);api.off('room:presence',presence)
   api.off(lookTopic,receiveLook);api.off(cardTopic,receiveCard)
   for(const [event,handler] of mineHandlers)api.off(event,handler)
   api.event(leave,{version:release.version})
-  return Promise.all([writer.close(),savePortrait()])
+  return Promise.all([writer.close(),savePortrait(),closing])
  }}
 }

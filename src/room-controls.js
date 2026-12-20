@@ -2,6 +2,7 @@ import {action} from './world.js'
 import {rankOf,mayFly,expireSanctions,restoreQuiet,banned} from './authority.js'
 import {announce,modes,enrol} from './contests.js'
 import {release} from './edition.js'
+import {penaltyKey,roomDiscipline} from './room-discipline.js'
 
 // Practice-only controls. The gateway supplies the sender/session, never
 // the message body. No browser packet can write site roles or site bans.
@@ -9,7 +10,7 @@ const channel='karayel.office'
 const command=/^(?:staff:(?:(?:gift3?|mute(?:10)?|ban(?:10)?|unmute|unban|unsilence|[012]):(?:u[1-9]\d{0,15}|all)|(?:start|end):(?:team|raid|hold))|say:\s*\/(?:alert|duyuru|ban|mute|unban|unmute)\s+[^<>\r\n]{1,120})$/iu
 const trusted=packet=>packet?.sender?.player_type==='server'&&!Number(packet.sender.user_id)
 const text=v=>typeof v==='string'?v.replace(/[<>\p{C}]/gu,'').trim().slice(0,120):''
-export function roomControls(w,me,api,member,peers,ownerId,onExit){
+export function roomControls(w,me,api,member,peers,ownerId,onExit,ledger){
  const listeners=[],grants=new Map()
  let sequence=0,refresh=false,stopped=false,checked=-1,lastRefresh=-Infinity
  const entrants=new Set()
@@ -22,6 +23,7 @@ export function roomControls(w,me,api,member,peers,ownerId,onExit){
   stopped=true
   queueMicrotask(()=>onExit?.(type))
  }
+ const site=ledger&&roomDiscipline(w,me,api,ledger,post,disconnect)
  function notice(packet,banner){
   if(!trusted(packet))return
   const body=packet.data
@@ -53,7 +55,7 @@ export function roomControls(w,me,api,member,peers,ownerId,onExit){
   const c=w.contest
   const round=c?.active?{mode:c.mode,seconds:Math.ceil(c.ends-w.time),totals:c.totals,
    rows:c.rows.filter(r=>w.players[r.id]).map(r=>[r.id,r.side,r.score,r.hits,r.kills])}:null
-  const sanctions=(w.sanctions||[]).filter(s=>w.players[s.account]&&s.until>Date.now()).slice(0,38)
+  const sanctions=site?[]:(w.sanctions||[]).filter(s=>w.players[s.account]&&s.until>Date.now()).slice(0,38)
    .map(s=>[s.account,s.type,Math.ceil((s.until-Date.now())/1000),s.issuer])
   post({roster:Object.values(w.players).filter(q=>q!==me&&[1,2].includes(q.staff)).map(q=>[q.id,q.staff]),
    entrants:[...entrants],round,sanctions})
@@ -61,7 +63,7 @@ export function roomControls(w,me,api,member,peers,ownerId,onExit){
  }
  function restore(data){
   if(!Array.isArray(data.entrants)||data.entrants.length>19||!data.entrants.includes(me.id))return
-  for(const row of (Array.isArray(data.sanctions)?data.sanctions:[]).slice(0,38)){
+  for(const row of (!site&&Array.isArray(data.sanctions)?data.sanctions:[]).slice(0,38)){
    if(!Array.isArray(row))continue
    const [id,type,seconds,issuer]=row
    if(!uid(id)||!w.players[id]||!['ban','mute'].includes(type)||!count(seconds)||seconds>86400||![1,2,3,4].includes(issuer))continue
@@ -82,7 +84,9 @@ export function roomControls(w,me,api,member,peers,ownerId,onExit){
   for(const q of Object.values(w.players))enrol(w,q)
  }
  function authorized(q,key){
-  if(typeof key!=='string'||!command.test(key)||!rankOf(q))return false
+  if(typeof key!=='string'||!rankOf(q))return false
+  if(/^say:\s*\/(?:clearchat|cc|sohbetsil|sohbettemizle)\s*$/iu.test(key))return true
+  if(!command.test(key))return false
   if(/^staff:[012]:/.test(key))return q.id===ownerId
   return true
  }
@@ -93,6 +97,7 @@ export function roomControls(w,me,api,member,peers,ownerId,onExit){
   const actor=w.players[key]
   if(!actor||!rankOf(actor)||banned(w,key))return
   peer.office=data.number
+  if(site&&Number.isSafeInteger(data.ledger)){site.read(true);return}
   if(data.roster){
    if(key!==ownerId||!Array.isArray(data.roster)||data.roster.length>19)return
    grants.clear()
@@ -104,7 +109,7 @@ export function roomControls(w,me,api,member,peers,ownerId,onExit){
    restore(data)
    return
   }
-  if(!authorized(actor,data.command))return
+  if(!authorized(actor,data.command)||site&&penaltyKey(data.command))return
   action(w,actor,data.command)
   if(key===ownerId&&/^staff:[012]:/.test(data.command)){
    const target=data.command.split(':')[2]
@@ -114,13 +119,14 @@ export function roomControls(w,me,api,member,peers,ownerId,onExit){
   if(banned(w,me.id))disconnect('ban')
  })
  return {
-  resend(){if(me.id===ownerId)refresh=true},
+  resend(){if(me.id===ownerId)refresh=true;site?.read(true)},
   join(q){
    if(me.id===ownerId){refresh=true;entrants.add(q.id)}
    else if(grants.has(q.id))applyGrant(q)
    restoreQuiet(w,q)
   },
   remove(key){
+   if(me.roomOwner&&w.players[key]?.staff)site?.renew()
    grants.delete(key)
    entrants.delete(key)
    if(key===ownerId){
@@ -131,6 +137,7 @@ export function roomControls(w,me,api,member,peers,ownerId,onExit){
   before(input){
    if(stopped)return []
    if(Math.floor(w.time)!==checked){checked=Math.floor(w.time);expireSanctions(w)}
+   if(site&&input.keys.length)input.keys=input.keys.filter(key=>!site.take(key))
    if(!rankOf(me))return []
    return input.keys.filter(k=>authorized(me,k))
   },
@@ -138,6 +145,7 @@ export function roomControls(w,me,api,member,peers,ownerId,onExit){
    for(const key of keys)post({command:key})
    if(refresh&&me.id===ownerId&&w.time-lastRefresh>=.25)snapshot()
   },
-  close(){stopped=true;for(const [topic,fn] of listeners)api.off(topic,fn)}
+  settled:()=>site?.settled(),
+  close(){stopped=true;for(const [topic,fn] of listeners)api.off(topic,fn);return site?.close()}
  }
 }

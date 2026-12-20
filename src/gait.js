@@ -59,7 +59,7 @@ export function gait(j,p){
   for(let i=0;i<2;i++){
    const s=i?1:-1,beat=phase+i*PI,lift=Math.max(0,cos(beat))*moving
    const lead=s===hand,plant=lead?push:load
-   const advance=sin(beat)*drive*pace+(lead?.43*push:-.21*load)
+   const advance=sin(beat)*drive*pace*1.13+(lead?.43*push:-.21*load)
    legs[i].rotation.y=s*(.13*load+.23*push)
    const falling=M.smoothstep(-vertical,.32,1)
    const fold=lift*(p.sprint?1.07:.83)+.48*cushion+air*((i?.43:.95)-falling*(i?.17:.35))+.45*changing

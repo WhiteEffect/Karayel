@@ -2,6 +2,19 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.13',date:'2026-12-20',title:'Arena herkese açık',
+  changes:[
+   ['Giriş','Karayel hesabınla giriş yapman yeterli. Davet anahtarı gerekmiyor.'],
+   ['Seviye','Renkli seviye ve yetkili etiketleri artık karakterin üzerinde, sohbette ve oyuncu listesinde. En yüksek seviye 120.'],
+   ['Sohbet','Yetkililer /sohbetsil komutuyla odadaki sohbeti temizleyebilir.'],
+   ['Dövüş','Kılıç ve pençe darbeleri rakibi yukarı savurur. Mesafeyi koruyup ikinci darbeyi havada vurabilirsin.'],
+   ['Hareket','İki bacak karşılıklı salınıyor. Koşu, duruş ve yön değişiklikleri rakibin ekranına daha sık iletiliyor.'],
+   ['Yönetim','Susturma ve giriş yasakları hesaplara kaydedilir. Yetkili oyundan çıksa da ceza, süresi dolana veya kaldırılana kadar geçerlidir.'],
+   ['Cezalar','Sitedeki Cezalar bölümünde arena işlemlerini, bitiş zamanını ve kaldırılan cezaları görebilirsin.'],
+   ['Envanter','Rakipten aldığın ganimetin maden yığınlarına sığmayan kısmı yeniden girişte de çantanda kalır.']
+  ]
+ },
+ {
   version:'0.12.11',date:'2026-12-20',title:'Kamera, ses ve arka planda savaş',
   changes:[
    ['Kamera','Birinci ve üçüncü şahıs görüş açılarını ayrı ayarla. Koşarken görüşün genişlemesini ve kameranın sallanmasını azaltabilir, yakınlaştırma hassasiyetini değiştirebilirsin.'],
