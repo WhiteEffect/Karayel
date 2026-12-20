@@ -1,19 +1,34 @@
 {
   "game": "Karayel",
-  "version": "0.12.14",
+  "version": "0.12.15",
   "date": "2026-12-20",
-  "title": "Arena ve Discord sohbeti",
+  "title": "Mobil performans ve bağlantı göstergesi",
   "changes": [
     [
-      "Genel sohbet",
-      "Discord bağlantısı açıkken genel mesajlar arena-sohbet kanalına da gider. Oradan gelen mesajları [Discord] etiketiyle görürsün."
+      "Mobil",
+      "Performans modunda sığınak zemini, uzaktaki madenler ve çimler daha az işlem gerektiriyor. Kare hızı düştüğünde görüntü çözünürlüğü daha hızlı uyarlanıyor."
     ],
     [
-      "Lonca",
-      "Sadece loncana yazmak için /lonca kullan. Lonca mesajları ve komutlar Discord’a aktarılmaz."
+      "Bağlantı",
+      "Sağ üstte FPS ile CPS arasında oyun sunucusunun yanıt süresini görebilirsin. Renk, gecikme arttıkça yeşilden sarıya, turuncuya ve kırmızıya geçiyor."
     ]
   ],
   "notes": [
+    {
+      "version": "0.12.15",
+      "date": "2026-12-20",
+      "title": "Mobil performans ve bağlantı göstergesi",
+      "changes": [
+        [
+          "Mobil",
+          "Performans modunda sığınak zemini, uzaktaki madenler ve çimler daha az işlem gerektiriyor. Kare hızı düştüğünde görüntü çözünürlüğü daha hızlı uyarlanıyor."
+        ],
+        [
+          "Bağlantı",
+          "Sağ üstte FPS ile CPS arasında oyun sunucusunun yanıt süresini görebilirsin. Renk, gecikme arttıkça yeşilden sarıya, turuncuya ve kırmızıya geçiyor."
+        ]
+      ]
+    },
     {
       "version": "0.12.14",
       "date": "2026-12-20",

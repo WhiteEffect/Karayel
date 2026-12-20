@@ -1,5 +1,12 @@
 # Karayel sürüm notları
 
+## 0.12.15 · Mobil performans ve bağlantı göstergesi
+
+2026-12-20
+
+- **Mobil** — Performans modunda sığınak zemini, uzaktaki madenler ve çimler daha az işlem gerektiriyor. Kare hızı düştüğünde görüntü çözünürlüğü daha hızlı uyarlanıyor.
+- **Bağlantı** — Sağ üstte FPS ile CPS arasında oyun sunucusunun yanıt süresini görebilirsin. Renk, gecikme arttıkça yeşilden sarıya, turuncuya ve kırmızıya geçiyor.
+
 ## 0.12.14 · Arena ve Discord sohbeti
 
 2026-12-20
