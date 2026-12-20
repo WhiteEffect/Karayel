@@ -1,5 +1,12 @@
 # Karayel sürüm notları
 
+## 0.12.14 · Arena ve Discord sohbeti
+
+2026-12-20
+
+- **Genel sohbet** — Discord bağlantısı açıkken genel mesajlar arena-sohbet kanalına da gider. Oradan gelen mesajları [Discord] etiketiyle görürsün.
+- **Lonca** — Sadece loncana yazmak için /lonca kullan. Lonca mesajları ve komutlar Discord’a aktarılmaz.
+
 ## 0.12.13 · Arena herkese açık
 
 2026-12-20
