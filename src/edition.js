@@ -2,6 +2,27 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.10',date:'2026-12-20',title:'Arenada ölüm ve yeniden doğuş',
+  changes:[
+   ['Yakın dövüş','Rakibin canı kendi oyunundan gelen bilgilerle eşitlenir. Av ve can puanı için vuruşun rakibin ölüm kaydıyla eşleşmesi gerekir.'],
+   ['Yeniden doğuş','Ölen oyuncu 4 saniye sonra insan olarak sığınakta doğar. Ceset arenada 10 saniye kalır. Eski konum bilgileri oyuncuyu savaş alanına geri taşımaz.']
+  ]
+ },
+ {
+  version:'0.12.9',date:'2026-12-20',title:'Oda ve hesap kontrolü',
+  changes:[
+   ['Oturum','Resmî oda desteği eklendi. Bu seçenek açıldığında arena, üyeliğini ve bağlı olduğun odayı doğrular.'],
+   ['İlerleme','Antrenman kayıtları ayrı kalır. Resmî odanın bağlantısı kesilirse oyuna yeniden girmek için uyarı görürsün.']
+  ]
+ },
+ {
+  version:'0.12.8',date:'2026-12-20',title:'Karakterin profilinde',
+  changes:[
+   ['Portre','Sol altta ve Tab listesinde gördüğün karakterin 3B görüntüsü, kendi çizimlerinle birlikte profil portrene yansır.'],
+   ['Görünüm','İnsandan kurda geçtiğinde veya karakterini yeniden boyadığında portre yenilenir.']
+  ]
+ },
+ {
   version:'0.12.7',date:'2026-12-20',title:'Dönüşüm ve hızlı erişim',
   changes:[
    ['Ekipman','Kazmayı, kılıcı veya canı başka bir yuvaya taşıdığında diğer oyuncular kullandığın eşyayı doğru görür. Çanta düzenin sana özel kalır.'],

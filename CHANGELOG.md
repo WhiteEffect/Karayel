@@ -1,5 +1,12 @@
 # Karayel sürüm notları
 
+## 0.12.10 · Arenada ölüm ve yeniden doğuş
+
+2026-12-20
+
+- **Yakın dövüş** — Rakibin canı kendi oyunundan gelen bilgilerle eşitlenir. Av ve can puanı için vuruşun rakibin ölüm kaydıyla eşleşmesi gerekir.
+- **Yeniden doğuş** — Ölen oyuncu 4 saniye sonra insan olarak sığınakta doğar. Ceset arenada 10 saniye kalır. Eski konum bilgileri oyuncuyu savaş alanına geri taşımaz.
+
 ## 0.12.9 · Oda ve hesap kontrolü
 
 2026-12-20

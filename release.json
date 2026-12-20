@@ -1,16 +1,16 @@
 {
   "game": "Karayel",
-  "version": "0.12.9",
+  "version": "0.12.10",
   "date": "2026-12-20",
-  "title": "Oda ve hesap kontrolü",
+  "title": "Arenada ölüm ve yeniden doğuş",
   "changes": [
     [
-      "Oturum",
-      "Resmî oda desteği eklendi. Bu seçenek açıldığında arena, üyeliğini ve bağlı olduğun odayı doğrular."
+      "Yakın dövüş",
+      "Rakibin canı kendi oyunundan gelen bilgilerle eşitlenir. Av ve can puanı için vuruşun rakibin ölüm kaydıyla eşleşmesi gerekir."
     ],
     [
-      "İlerleme",
-      "Antrenman kayıtları ayrı kalır. Resmî odanın bağlantısı kesilirse oyuna yeniden girmek için uyarı görürsün."
+      "Yeniden doğuş",
+      "Ölen oyuncu 4 saniye sonra insan olarak sığınakta doğar. Ceset arenada 10 saniye kalır. Eski konum bilgileri oyuncuyu savaş alanına geri taşımaz."
     ]
   ]
 }

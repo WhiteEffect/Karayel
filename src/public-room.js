@@ -12,6 +12,7 @@ import {month,renew} from './season.js'
 import {clawXP} from './gear.js'
 import {memberWriter,readMemberState} from './room-records.js'
 import {roomCombat} from './room-combat.js'
+import {roomLife} from './room-life.js'
 import {roomMine} from './room-mine.js'
 import {roomControls} from './room-controls.js'
 import {roomGuild,guildSave} from './room-guild.js'
@@ -80,8 +81,12 @@ function record(raw){
 }
 export async function publicAccount(api){
  if(!api?.identity?.get||!api.event||!api.on||!api.off)throw Error('bridge')
- const {player}=await api.identity.get(),id=member(player),name=safeName(player?.username)
+ const {player,context}=await api.identity.get(),id=member(player),name=safeName(player?.username)
  if(!id||!name)throw Error('member')
+ if(context?.official===true){
+  if(!context.session?.session_id||!api.start)throw Error('session')
+  return {id,name,api,official:true}
+ }
  // A failed read must not overwrite an existing account with an empty profile.
  const state=await readMemberState(api,id,record)
  return {id,name,...state,api}
@@ -95,11 +100,17 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  w.practiceMember=id
  const me=join(w,id,name,save.kind,companion[save.kind],save)
  const combat=roomCombat(w,id,clock)
+ const serverNow=()=>api.serverNow?.()??clock()
+ const life=w.roomLife=roomLife(w,me,clock,serverNow,key=>{
+  combat.remove(key)
+  delete inputs[key]
+  const peer=peers.get(key)
+  if(peer){peer.queue.length=0;peer.latest=null}
+ })
  const mines=w.roomMine=roomMine(w,id,api,clock)
  const sessionId=()=>api.getContext?.()?.session?.session_id
  let boundSession=sessionId()
  const retired=new Map()
- const serverNow=()=>api.serverNow?.()??clock()
  mines.advance(serverNow())
  me.roomOwner=id===ownerId
  const controls=roomControls(w,me,api,member,peers,ownerId,account.onExit)
@@ -177,7 +188,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
    // Do not announce an existing roster as new arrivals on initial sync.
    if(!reconnect&&(data.seq===1||w.time>1.5))roomNotice(w,joined,true)
   }
-  if(peer.seq>=data.seq)return
+  if(peer.seq>=data.seq||!life.accepts(peer,data.life))return
   // A burst after a network stall can contain multiple distinct actions.
   // Limit sustained input rate without discarding adjacent valid frames.
   const credit=Math.min(12,peer.credit+Math.max(0,at-peer.at,(w.time-peer.seen)*1000)/18)
@@ -195,6 +206,9 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   if(maxHp(q)!==before)q.hp=q.hp/before*maxHp(q)
   q.slot=validIndex(data.slot,8)?data.slot:0
   q.claw=validIndex(data.claw,clawXP.length)?data.claw:0
+  const control=cleanInput(data.input)
+  if(life.apply(q,peer,data.life,pos,control))flush()
+  if(q.dead)return
   // Replicate the state, never a toggle command or a claimed rank. Lost
   // movement packets stop prediction but must not restart gravity.
   const flying=data.flying===true&&mayFly(q)
@@ -204,7 +218,6 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
    q.x+=(pos[0]-q.x)*blend;q.y+=(pos[1]-q.y)*blend;q.z+=(pos[2]-q.z)*blend
    if(q.flying&&!data.input.jump&&!data.input.sprint)q.y=pos[1]
   }
-  const control=cleanInput(data.input)
   if(!data.flying||q.flying)combat.observe(key,data.seq,pos,control.yaw)
   mines.observe(key,{...control,x:pos[0],y:pos[1],z:pos[2],wolf:q.wolf,slot:q.slot,kind})
   if(control.clicks)control.sample={seq:data.seq,view:data.view}
@@ -274,12 +287,12 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  const writer=memberWriter(account,()=>record({...profile(me),guildOwner:me.guildOwner,guildBook:me.guildBook}),onError)
  function send(a,at){
   const seq=++number,input=cleanInput(a,me),pos=[me.x,me.y,me.z].map(n=>Math.round(n*100)/100)
-  combat.observe(id,seq,pos,input.yaw)
+  if(!me.dead)combat.observe(id,seq,pos,input.yaw)
   const view=input.clicks?combat.visibleFrames():undefined
   if(input.clicks)a.sample={seq,view}
   const d=w.duels[me.court]
   const duel=d?.phase==='fight'?[me.court,d.ids.find(k=>k!==id),Math.round(serverNow()+1000*d.left)]:undefined
-  api.event(topic,{version:release.version,seq,input,view,duel,flying:!!me.flying&&mayFly(me),
+  api.event(topic,{version:release.version,seq,input,view,duel,life:life.snapshot(),flying:!!me.flying&&mayFly(me),
    background,idleMs:Math.max(0,Math.min(afkMs,at-lastActive)),
    pos,kind:me.kind,wolf:me.wolf,claw:me.claw,slot:me.slot})
  }
@@ -303,13 +316,18 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  }
  function pulse(){
   if(closed)return
+  life.update()
   const at=clock()
   if(at-lastActive>=afkMs&&!me.afk)park(me)
   send({yaw:me.yaw,pitch:me.pitch},at)
  }
  const flush=()=>Promise.all([writer.flush(),savePortrait()])
- return {world:w,flush,history:writer.rows,portrait(image){
-  if(!closed&&picture(image)&&image!==portrait){portrait=image;checkLook=0}
+ return {world:w,flush,history:writer.rows,portrait(image,original){
+  if(closed||!picture(image))return
+  if(image!==portrait){portrait=image;checkLook=0}
+  // This API posts to the embedding Karayel page only, never to other players.
+  if(typeof original==='string'&&original.startsWith('data:image/png;base64,')&&original.length<262200)
+   api.portrait?.(id,image,original)
  },activity(){
   if(!closed&&!background){lastActive=clock();me.afk=false}
  },background(hidden){
@@ -320,6 +338,12 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
    me.gallop=0
    delete inputs[id]
    pulseTimer=setInterval(pulse,10000)
+   if(me.dead){
+    const wake=setTimeout(()=>{
+     if(!closed&&background&&me.dead)pulse()
+    },Math.ceil(me.dead*1000)+20)
+    wake.unref?.()
+   }
    flush()
   }
   pulse()
@@ -357,6 +381,12 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   guild.step(a)
   const n=Math.max(1,Math.ceil(dt*40))
   for(let i=0;i<n;i++)tick(w,inputs,dt/n)
+  life.update()
+  if(life.changed){
+   lastSend=now
+   send({yaw:me.yaw,pitch:me.pitch},at)
+   flush()
+  }
   watchDuels(serverTime)
   controls.after(commands)
   if(toggleFlight){lastSend=now;send(flightInput,at)}
