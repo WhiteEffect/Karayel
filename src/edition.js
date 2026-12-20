@@ -2,6 +2,13 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.16',date:'2026-12-20',title:'Taklada pençe teması',
+  changes:[
+   ['Takla','Havada sağ veya sol pençen rakibe değdiğinde darbe o anda işler. Aynı taklada iniş hasarı o rakibe tekrar uygulanmaz. Dönüş boyunca korunursun.'],
+   ['Pençe izleri','Pençenin değdiği duvar, zemin ve maden yüzeylerinde çizikler kalır. Gülle hücumu yandan pençeyle yakaladığı ilk rakipte durur.']
+  ]
+ },
+ {
   version:'0.12.15',date:'2026-12-20',title:'Mobil performans ve bağlantı göstergesi',
   changes:[
    ['Mobil','Performans modunda sığınak zemini, uzaktaki madenler ve çimler daha az işlem gerektiriyor. Kare hızı düştüğünde görüntü çözünürlüğü daha hızlı uyarlanıyor.'],
