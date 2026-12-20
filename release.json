@@ -1,20 +1,16 @@
 {
   "game": "Karayel",
-  "version": "0.12.7",
+  "version": "0.12.9",
   "date": "2026-12-20",
-  "title": "Dönüşüm ve hızlı erişim",
+  "title": "Oda ve hesap kontrolü",
   "changes": [
     [
-      "Ekipman",
-      "Kazmayı, kılıcı veya canı başka bir yuvaya taşıdığında diğer oyuncular kullandığın eşyayı doğru görür. Çanta düzenin sana özel kalır."
+      "Oturum",
+      "Resmî oda desteği eklendi. Bu seçenek açıldığında arena, üyeliğini ve bağlı olduğun odayı doğrular."
     ],
     [
-      "Dönüşüm",
-      "16 formda dönüşürken can yüzdesi korunur. Karşı ekranda da dönüşüm hareketi görünür."
-    ],
-    [
-      "Yetenekler",
-      "Küreyi atmadan nişanı iptal ettiğinde diğer oyuncuların ekranındaki küre de söner. Sonradan katılanlar can kullanma hareketini görebilir."
+      "İlerleme",
+      "Antrenman kayıtları ayrı kalır. Resmî odanın bağlantısı kesilirse oyuna yeniden girmek için uyarı görürsün."
     ]
   ]
 }

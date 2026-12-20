@@ -1,5 +1,19 @@
 # Karayel sürüm notları
 
+## 0.12.9 · Oda ve hesap kontrolü
+
+2026-12-20
+
+- **Oturum** — Resmî oda desteği eklendi. Bu seçenek açıldığında arena, üyeliğini ve bağlı olduğun odayı doğrular.
+- **İlerleme** — Antrenman kayıtları ayrı kalır. Resmî odanın bağlantısı kesilirse oyuna yeniden girmek için uyarı görürsün.
+
+## 0.12.8 · Karakterin profilinde
+
+2026-12-20
+
+- **Portre** — Sol altta ve Tab listesinde gördüğün karakterin 3B görüntüsü, kendi çizimlerinle birlikte profil portrene yansır.
+- **Görünüm** — İnsandan kurda geçtiğinde veya karakterini yeniden boyadığında portre yenilenir.
+
 ## 0.12.7 · Dönüşüm ve hızlı erişim
 
 2026-12-20
