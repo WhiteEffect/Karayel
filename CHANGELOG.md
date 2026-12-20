@@ -1,5 +1,13 @@
 # Karayel sürüm notları
 
+## 0.12.17 · Kılıç düelloları ve takla serileri
+
+2026-12-20
+
+- **Kılıç** — Rakibe yaklaşırken kılıçla koşu yavaşlar. Karşı karşıya geldiğinde rakibin içinden geçmeden yana sıyrılabilirsin. Nişangâhtaki hedefe öncelik verilir.
+- **Darbe** — İnsan ve kurt yaklaştığında ekrandan kaybolmaz. İsabet alan karakter kısa süre kızarır. Kılıç savururken gövde öne eğilir.
+- **Takla** — Aynı rakibe tek taklada üçe kadar darbe vurabilirsin. İlk darbeden sonra her temasın temel hasarı yarıya iner. Gülle hücumu ilk rakipte durur.
+
 ## 0.12.16 · Taklada pençe teması
 
 2026-12-20
