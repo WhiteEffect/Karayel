@@ -155,6 +155,7 @@ function startChat(){
  reset();keys.push(...pending)
  $('shade').hidden=true;dialog='chat';lastChat=null
  const input=$('message')
+ input.placeholder=w?.discordOnline?'Genel · Discord’a da gider. Özel lonca sohbeti için /lonca':'Mesaj yaz…'
  $('endChat').hidden=!pad.enabled
  input.value='';input.hidden=false;input.focus({preventScroll:true})
 }

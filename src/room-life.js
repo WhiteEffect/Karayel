@@ -12,6 +12,7 @@ export function roomLife(w,me,clock,serverNow,clear){
  }
  function fell(attacker){
   life++;by=attacker.id;until=clock()+4000
+  w.reportFall?.(by,life)
   changed=true
   clear(me.id)
  }

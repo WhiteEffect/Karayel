@@ -52,6 +52,11 @@ export function writeChat(node,messages,now=0,history=false){
    row.addEventListener('animationend',()=>row.remove(),{once:true})
   }
   row.className=(history?'history ':'')+'talkLine'+(m.system?' systemLine':'')
+  if(m.discord){
+   const source=document.createElement('b')
+   source.textContent='[Discord] ';source.style.color='#bdc8ff'
+   row.append(source)
+  }
   if(!m.system&&m.level){
    const level=document.createElement('b')
    level.textContent='[Lv. '+m.level+'] ';level.style.color=levelColor(m.level)
@@ -67,7 +72,8 @@ export function writeChat(node,messages,now=0,history=false){
   name.textContent=(m.guild?'['+m.guild+'] ':'')+m.name
   row.append(name,' › ')
   const body=document.createElement('span')
-  spans(body,m.text)
+  if(m.discord)body.textContent=m.text
+  else spans(body,m.text)
   row.append(body);node.append(row)
  }
  node.scrollTop=node.scrollHeight

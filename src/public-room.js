@@ -17,6 +17,7 @@ import {roomLife} from './room-life.js'
 import {roomMine} from './room-mine.js'
 import {roomControls} from './room-controls.js'
 import {roomGuild,guildSave} from './room-guild.js'
+import {roomDiscord} from './room-discord.js'
 
 const safeName=v=>String(v||'').replace(/[^\p{L}\p{M}\d _-]/gu,'').trim().slice(0,16)
 const member=p=>{
@@ -293,6 +294,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  api.on(topic,receive);api.on(leave,onLeave);api.on('room:presence',presence)
  api.on(lookTopic,receiveLook);api.on(cardTopic,receiveCard)
  api.start({version:release.version,mode:'practice'})
+ const discord=roomDiscord(w,me,api.discord)
  const writer=memberWriter(account,()=>record({...profile(me),guildOwner:me.guildOwner,guildBook:me.guildBook}),onError)
  function send(a,at){
   const seq=++number,input=cleanInput(a,me),pos=[me.x,me.y,me.z].map(n=>Math.round(n*100)/100)
@@ -439,6 +441,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  },close(){
   if(closed)return Promise.all([writer.close(),portraitQueue])
   closed=true;clearInterval(pulseTimer)
+  discord?.close()
   const closing=controls.close()
   guild.close()
   api.off('bridge:ready',ready);api.off('bridge:error',lost)

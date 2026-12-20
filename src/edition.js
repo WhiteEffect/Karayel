@@ -2,6 +2,13 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.14',date:'2026-12-20',title:'Arena ve Discord sohbeti',
+  changes:[
+   ['Genel sohbet','Discord bağlantısı açıkken genel mesajlar arena-sohbet kanalına da gider. Oradan gelen mesajları [Discord] etiketiyle görürsün.'],
+   ['Lonca','Sadece loncana yazmak için /lonca kullan. Lonca mesajları ve komutlar Discord’a aktarılmaz.']
+  ]
+ },
+ {
   version:'0.12.13',date:'2026-12-20',title:'Arena herkese açık',
   changes:[
    ['Giriş','Karayel hesabınla giriş yapman yeterli. Davet anahtarı gerekmiyor.'],
