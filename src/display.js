@@ -1,14 +1,24 @@
 // High keeps a stable, physical-pixel buffer. Only the lighter presets adapt.
 export const preset=q=>q>=1?'Yüksek':q>=.9?'Dengeli':'Performans'
 export const nextPreset=q=>q>=1?.9:q>=.9?.68:1
+export function latencyReading(ms){
+ if(!Number.isFinite(ms)||ms<0||ms>30000)return {text:'— ms',tone:''}
+ const value=Math.max(1,Math.round(ms))
+ return {text:(value>999?'999+':value)+' ms',tone:value<=65?'fast':value<=120?'normal':value<=180?'slow':'poor'}
+}
 export function renderRatio(width,height,dpr,quality,scale=1,mobile=false){
- const limit=mobile?(quality>=1?1920*1080:quality>=.9?1440*900:1152*720):quality>=1?4096*2160:quality>=.9?2560*1440:1920*1080
- const native=Math.min(dpr,Math.sqrt(limit/(width*height)),mobile&&quality<.9?1.65:Infinity)
+ const limit=mobile?(quality>=1?1920*1080:quality>=.9?1280*800:960*600):quality>=1?4096*2160:quality>=.9?2560*1440:1920*1080
+ const native=Math.min(dpr,Math.sqrt(limit/(width*height)),mobile&&quality<.9?1.45:Infinity)
  if(quality>=1)return native
  return native*(quality>=.9?1:.86)*scale
 }
-export function adaptiveScale(quality,scale,ms,headroom){
+export function adaptiveScale(quality,scale,ms,headroom,mobile=false){
  if(quality>=1)return 1
+ if(mobile){
+  const floor=quality>=.9?.75:.66
+  if(ms>22)return Math.max(floor,scale-(ms>45?.2:ms>29?.1:.05))
+  return headroom>=4?Math.min(1,scale+.05):scale
+ }
  if(ms>22.5)return Math.max(quality>=.9?.84:.82,scale-.06)
  return headroom>=3?Math.min(1,scale+.04):scale
 }

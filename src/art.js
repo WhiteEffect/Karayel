@@ -57,7 +57,7 @@ function tex(url){
 function materials(url){
  let ms=[]
  let base=typeof __KARAYEL_VIEWER__!=='undefined'&&__KARAYEL_VIEWER__?tex(url):new T.TextureLoader().load(url,()=>{artVersion++;ms.forEach(m=>m.needsUpdate=true)})
- base.colorSpace=T.SRGBColorSpace;base.anisotropy=8
+ base.colorSpace=T.SRGBColorSpace;base.anisotropy=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches?2:8
  return Array.from({length:4},(_,i)=>{
   const map=base.clone();map.repeat.set(.492,.492);map.offset.set(i%2*.5+.004,i>1?.004:.504)
   ms.push(map)
@@ -187,7 +187,7 @@ function batch(parent){
    if(add.marks&&mat!==rune)m.userData.dynamicMaterial=true
    arr.forEach(([a,c],i)=>{m.setMatrixAt(i,a);m.setColorAt(i,c)})
    m.receiveShadow=mat.isMeshPhongMaterial||mat.isMeshLambertMaterial
-   m.castShadow=m.receiveShadow&&mat!==floorMat&&(parent.name!=='hall'||geo===round||geo===M.pad||geo===M.lid)
+   m.castShadow=m.receiveShadow&&mat!==floorMat&&(parent.name!=='hall'||geo===round||geo===mobileColumn||geo===M.pad||geo===M.lid)
    parent.add(m)
    register?.(m)
   }
@@ -362,7 +362,7 @@ function label(parent,x,y,z,size,holo,season=false){
   map.needsUpdate=true
  }
 }
-function duelCourts(scene){
+function duelCourts(scene,round){
  const glass=new T.MeshPhongMaterial({color:0x84e6fb,opacity:.105,transparent:true,side:T.DoubleSide,depthWrite:false,shininess:50})
  const brass='#ffca70',white='#ffffff',dark='#71432e'
  const arenas=courts.map((a,index)=>{
@@ -444,8 +444,13 @@ function duelCourts(scene){
  }
 }
 
+const architecture={round,orb},mobileColumn=new T.CylinderGeometry(.5,.5,1,12)
 export function arena(scene,verifyMeshes=typeof __VERIFY_MESHES__!=='undefined'&&__VERIFY_MESHES__){
- const drawCourts=duelCourts(scene)
+ // Only static scenery. Keep the full meshes for hands, players and equipment.
+ const {round,orb}=scene.userData.mobilePerformance
+  ?{round:mobileColumn,orb:new T.SphereGeometry(.5,10,7)}
+  :architecture
+ const drawCourts=duelCourts(scene,round)
  const highlight=new T.InstancedMesh(M.fang,rune,1)
  highlight.setColorAt(0,new T.Color())
  scene.userData.clawHighlight=highlight
@@ -459,7 +464,8 @@ export function arena(scene,verifyMeshes=typeof __VERIFY_MESHES__!=='undefined'&
  const halo=new T.PointLight(0xffbc7c,184,38,2)
  halo.position.set(0,terrace+9,0);scene.add(halo)
  scene.userData.sun=sun
- sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+ const shadowSize=scene.userData.mobilePerformance?1024:2048
+ sun.castShadow=true;sun.shadow.mapSize.set(shadowSize,shadowSize)
  Object.assign(sun.shadow.camera,{left:-54,right:54,bottom:-54,top:54,near:1,far:203})
  sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.032;sun.shadow.bias=-.00015;sun.shadow.radius=2.1;sun.shadow.blurSamples=12
  scene.traverse(o=>{if(o.isLight)o.layers.enable(1)})

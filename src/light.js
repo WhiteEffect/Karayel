@@ -59,9 +59,13 @@ export function wetStone(floors){
     mirrorPoint=mirrorVP*modelMatrix*instanceMatrix*vec4(transformed,1.);
    `)
    s.fragmentShader='uniform sampler2D mirrorTex; uniform float mirrorAmount; varying vec4 mirrorPoint;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-    vec2 uvR=mirrorPoint.xy/max(.001,mirrorPoint.w)*.5+.5;
     float wet=smoothstep(.012,.132,diffuseColor.g);
     float gloss=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+    if(mirrorAmount<0.){
+     // The low-power floor catches the lit stone at grazing angles without a second world pass.
+     outgoingLight+=wet*gloss*gloss*(outgoingLight*.18+vec3(.018,.024,.034));
+    }else if(mirrorAmount>0.){
+    vec2 uvR=mirrorPoint.xy/max(.001,mirrorPoint.w)*.5+.5;
     vec2 n=vec2(dFdx(diffuseColor.g),dFdy(diffuseColor.g));
     uvR+=clamp(n*vec2(.052,.098),vec2(-.009),vec2(.009));
     vec2 fade=smoothstep(vec2(.0),vec2(.055),min(uvR,1.-uvR));
@@ -69,12 +73,18 @@ export function wetStone(floors){
     vec3 image=texture2D(mirrorTex,uvR).rgb*.44;
     image+=(texture2D(mirrorTex,uvR+blur).rgb+texture2D(mirrorTex,uvR-blur).rgb+texture2D(mirrorTex,uvR+vec2(blur.x,-blur.y)).rgb+texture2D(mirrorTex,uvR+vec2(-blur.x,blur.y)).rgb)*.14;
     outgoingLight=mix(outgoingLight,image*vec3(.86,.94,1.),mirrorAmount*fade.x*fade.y*(.14+.24*gloss)*(.24+.76*wet));
+    }
     #include <opaque_fragment>
    `)
   }
   mat.needsUpdate=true
  }
  return (renderer,scene,cam,time,quality,planeY=-.01)=>{
+  if(scene.userData.mobilePerformance){
+   active.value=cam.position.y>planeY+.025?-1:0
+   last=-1
+   return
+  }
   active.value=cam.position.y>planeY+.025?1:0
   if(planeY!==previousY){last=-1;previousY=planeY}
   if(!active.value||time-last<(quality<1?.14:.056))return

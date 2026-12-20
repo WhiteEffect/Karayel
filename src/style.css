@@ -167,6 +167,11 @@ body:has(#shade:not([hidden]) #exhibit) #hud{visibility:hidden}
 #stats{top:14px;background:linear-gradient(173deg,#293541f5,#090f15eb 68%) padding-box,var(--steel) border-box;border:1px solid transparent;box-shadow:0 2px 4px #0004;clip-path:var(--carved);letter-spacing:.15px;height:36px;line-height:18px}
 #stats{right:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #stats #fps{color:#abe5b3;min-width:7ch;text-align:right}
+#stats #latency{min-width:5.7ch;padding-left:8px;text-align:right;border-left:1px solid #d9bd8f59;color:#b3bcc2;font-variant-numeric:tabular-nums}
+#stats #latency[data-tone=fast]{color:#6bed9d}
+#stats #latency[data-tone=normal]{color:#ffde70}
+#stats #latency[data-tone=slow]{color:#ff9c52}
+#stats #latency[data-tone=poor]{color:#ff6965}
 #stats #cps{color:#80ede5;min-width:6ch;padding-left:9px;border-left:1px solid #d9bd8f59}
 #debugTag{color:#ffc980}
 #bagCount{margin-left:5px}

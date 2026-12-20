@@ -83,8 +83,14 @@ export function deposits(scene,{rock,distantRock,crystal,gem,stone,silver,rune,o
    if(player){
     const {x,z,w:width,d}=zone.mine
     const dx=Math.max(0,Math.abs(player.x-x)-width/2),dz=Math.max(0,Math.abs(player.z-z)-d/2)
-    const range=(zone.far?26:32)*(1+3*zoom)
-    const far=dx*dx+dz*dz+Math.max(0,player.y-5)**2>range*range
+    const mobile=scene.userData.mobilePerformance&&!zoom
+    const range=(mobile?(zone.far?14:18):zone.far?26:32)*(1+3*zoom)
+    const distance2=dx*dx+dz*dz+Math.max(0,player.y-5)**2
+    const far=distance2>range*range
+    // Beyond the arena, preserve the rock outline and luminous ore tops.
+    // Only the tiny inset shards can be skipped, never the mine simulation.
+    zone.sparse=mobile&&distance2>(zone.sparse?40:46)**2
+    zone.parts[1].mesh.visible=!zone.sparse
     if(far!==zone.far){
      zone.far=far
      for(const part of zone.parts)part.mesh.geometry=far?part.far:part.near

@@ -2,6 +2,13 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.15',date:'2026-12-20',title:'Mobil performans ve bağlantı göstergesi',
+  changes:[
+   ['Mobil','Performans modunda sığınak zemini, uzaktaki madenler ve çimler daha az işlem gerektiriyor. Kare hızı düştüğünde görüntü çözünürlüğü daha hızlı uyarlanıyor.'],
+   ['Bağlantı','Sağ üstte FPS ile CPS arasında oyun sunucusunun yanıt süresini görebilirsin. Renk, gecikme arttıkça yeşilden sarıya, turuncuya ve kırmızıya geçiyor.']
+  ]
+ },
+ {
   version:'0.12.14',date:'2026-12-20',title:'Arena ve Discord sohbeti',
   changes:[
    ['Genel sohbet','Discord bağlantısı açıkken genel mesajlar arena-sohbet kanalına da gider. Oradan gelen mesajları [Discord] etiketiyle görürsün.'],

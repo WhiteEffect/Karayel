@@ -41,12 +41,14 @@ export function grassField(scene){
  geo.setAttribute('tip',new T.Float32BufferAttribute(weights,1))
  geo.setIndex(indices);geo.computeVertexNormals()
  const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true})
+ const grassRadius={value:35}
  mat.onBeforeCompile=s=>{
   s.uniforms.breezeTime=gust
-  s.vertexShader=breeze+'attribute float tip; attribute vec3 plot, pigment;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+  s.uniforms.grassRadius=grassRadius
+  s.vertexShader=breeze+'uniform float grassRadius; attribute float tip; attribute vec3 plot, pigment;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vec3 anchor=vec3(plot.x,-.04,plot.y);
-   float distanceFade=1.-smoothstep(20.,35.,distance(cameraPosition,anchor));
+   float distanceFade=1.-smoothstep(grassRadius*(20./35.),grassRadius,distance(cameraPosition,anchor));
    float gusting=wind(anchor.xz);
    transformed.y*=distanceFade;
    transformed.xz+=tip*distanceFade*vec2(.051+.12*gusting,.03+.061*gusting);
@@ -98,6 +100,10 @@ export function grassField(scene){
  scene.onBeforeRender=function(renderer,world,camera,target){
   before.call(this,renderer,world,camera,target)
   if(!lawn.visible)return
+  const mobile=scene.userData.mobilePerformance
+  const reduced=mobile&&scene.userData.mobileScale<=.8
+  grassRadius.value=reduced?23:mobile?29:35
+  geo.setDrawRange(0,reduced?36:mobile?54:indices.length)
   volume.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   eye.setFromMatrixPosition(camera.matrixWorld)
   const p=owner||eye
@@ -106,7 +112,7 @@ export function grassField(scene){
    if((c.x-p.x)**2+(c.z-p.z)**2>=49*49)continue
    for(const cell of c.cells){
     const {ball,data}=cell
-    if(ball.center.distanceToSquared(eye)>(35+ball.radius)**2||!volume.intersectsSphere(ball))continue
+    if(ball.center.distanceToSquared(eye)>(grassRadius.value+ball.radius)**2||!volume.intersectsSphere(ball))continue
     if(previous[count]!==cell)dirty=true
     previous[count++]=cell
     if(dirty)buffer.array.set(data,cursor)

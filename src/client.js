@@ -25,7 +25,7 @@ import {release} from './edition.js'
 import {hosted,inPublicRoom,guildPanel,trophyPanel,spinCase} from './ui.js'
 import {publicAccount,publicRoom} from './public-room.js'
 import {writeChat,boardPanel,drawBroadcast} from './community.js'
-import {sceneBudget,adaptiveScale,renderRatio,nextPreset,frameMeter,skillWheel,wheelPixels} from './display.js'
+import {sceneBudget,adaptiveScale,renderRatio,nextPreset,frameMeter,skillWheel,wheelPixels,latencyReading} from './display.js'
 import {poseLighting,updateViewRig} from './relief.js'
 import {lightingPass} from './grade.js'
 import {courts} from './duel.js'
@@ -275,7 +275,7 @@ document.addEventListener('click',e=>{
   else quit()
  }
  if(['settings','help'].includes(key))open(key)
- if(key==='touchMode'){cfg.touchMode=((cfg.touchMode||0)+1)%3;pad.updateMode();resize();open('settings');save()}
+ if(key==='touchMode'){cfg.touchMode=((cfg.touchMode||0)+1)%3;pad.updateMode();elapsed=samples=headroom=0;renderScale=1;resize();open('settings');save()}
  if(key==='audioEnabled'){cfg.sound=!cfg.sound;soundMix(cfg);lobby();open('settings');saveOptions()}
  if(key==='invertY'){cfg.invertY=!cfg.invertY;open('settings');saveOptions()}
  if(key==='autorun'){cfg.autoRun=cfg.autoRun===false;open('settings');saveOptions()}
@@ -336,13 +336,13 @@ let sceneScale=1,renderScale=1,elapsed=0,samples=0,headroom=0
 function performanceBudget(dt){
  if(cfg.quality<1||cfg.flow===false||cfg.effects===false||prepareMap||settling)sceneScale=sceneLoad(0,false)
  else if(!dialog&&!document.hidden)sceneScale=sceneLoad(dt)
- if(cfg.quality>=1||frozenMenu()||document.hidden||dt<=0||prepareMap||settling){elapsed=samples=0;return}
- elapsed+=Math.min(.05,dt);samples++
- if(elapsed<1.55)return
+ if(cfg.quality>=1||frozenMenu()||document.hidden||dt<=0||prepareMap||settling){elapsed=samples=headroom=0;return}
+ elapsed+=Math.min(pad.enabled?.1:.05,dt);samples++
+ if(pad.enabled?elapsed<.65||samples<6:elapsed<1.55)return
  const ms=1000*elapsed/samples
  elapsed=samples=0
  headroom=ms<17.3?headroom+1:0
- const next=adaptiveScale(cfg.quality,renderScale,ms,headroom)
+ const next=adaptiveScale(cfg.quality,renderScale,ms,headroom,pad.enabled)
  if(Math.abs(next-renderScale)<.001)return
  headroom=0;renderScale=next;resize()
 }
@@ -350,6 +350,8 @@ let resizePending=false
 function resize(){
  if(!renderer)return
  resizePending=false
+ scene.userData.mobilePerformance=pad.enabled&&cfg.quality<.9
+ scene.userData.mobileScale=pad.enabled?renderScale:1
  const ratio=renderRatio(innerWidth,innerHeight,devicePixelRatio,cfg.quality,renderScale,pad.enabled)
  renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio)
  cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()
@@ -360,7 +362,7 @@ function init(){
  if(renderer)return
  // A fullscreen post pass already resolves edges. Multisampling its output
  // would duplicate every pixel and require a second full-window resolve.
- renderer=new T.WebGLRenderer({canvas,antialias:!pad.enabled&&(cfg.quality<.9||cfg.effects===false),alpha:false,powerPreference:pad.enabled?'default':'high-performance'})
+ renderer=new T.WebGLRenderer({canvas,antialias:!pad.enabled&&(cfg.quality<.9||cfg.effects===false),alpha:false,powerPreference:'high-performance'})
  cam=new T.PerspectiveCamera(67,1,.045,970)
  renderer.shadowMap.enabled=cfg.quality>=.9
  // Fill the depth buffer with nearby fighters before shading the scenery
@@ -370,6 +372,7 @@ function init(){
  renderer.shadowMap.autoUpdate=false
  finishFrame=lightingPass(renderer)
  scene=new T.Scene();scene.matrixWorldAutoUpdate=false;scene.matrixAutoUpdate=false
+ scene.userData.mobilePerformance=pad.enabled&&cfg.quality<.9
  drawMap=arena(scene);fx=particles(scene);field=fieldEffects(scene);combatFx=battle(scene,()=>cfg.gore!==false);show=showcase(()=>cfg.quality)
  detailLight=poseLighting(renderer,scene.userData.sky,scene.userData.fireLight)
  outline=new T.LineSegments(new T.EdgesGeometry(new T.RingGeometry(.47,.49,40).rotateX(-Math.PI/2)),new T.LineBasicMaterial({color:'#fffbc0'}))
@@ -1428,7 +1431,7 @@ function render(p,t,dt){
   if(refresh){
    shadowTimeMode=timeMode;shadowRevision=w.revision
    shadowOrigin.copy(p)
-   nextShadow=t+(base?.22:.083)
+   nextShadow=t+(pad.enabled&&cfg.quality<1?(base?.35:.16):base?.22:.083)
    renderer.shadowMap.needsUpdate=true
    detailLight.hold()
   }
@@ -1496,6 +1499,15 @@ function drawSnapshot(p,t,dt){
  try{render(visual,t,dt)}finally{w.players[id]=p}
 }
 const measureFps=frameMeter()
+function updateLatency(){
+ const meter=$('latency')
+ const active=inPublicRoom&&typeof publicLogin?.api?.latency==='function'
+ if(meter.hidden===active)meter.hidden=!active
+ if(!active)return
+ const {text,tone}=latencyReading(publicLogin.api.latency())
+ labelText('latency',text)
+ if(meter.dataset.tone!==tone)meter.dataset.tone=tone
+}
 let parked=false
 function resetFps(){
  readout.resetFrames()
@@ -1553,6 +1565,6 @@ function loop(now){
  }
  if(!document.hidden&&!settling&&!parked){
   const fps=measureFps(now)
-  if(fps!=null)labelText('fps',fps+' FPS')
+  if(fps!=null){labelText('fps',fps+' FPS');updateLatency()}
  }
 }

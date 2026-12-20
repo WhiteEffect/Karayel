@@ -175,4 +175,7 @@
 @media(max-width:340px){
  .touch #game #hud #stats #bagCount{display:none}
  .touch #game #hud #stats{transform:scale(.55)}
+ .touch #game #hud #stats #counters:has(#latency:not([hidden])){display:grid;grid-template-columns:repeat(3,max-content);gap:4px}
+ .touch #counters:has(#latency:not([hidden])) #goldIcon{grid-row:2;justify-self:end}
+ .touch #counters:has(#latency:not([hidden])) #coinCount{grid-row:2;grid-column:2/4;justify-self:start}
 }
