@@ -140,18 +140,44 @@ export function synth(id){
 }
 
 const bank=new Map(),live=new Set()
-let ctx,bus,enabled=true
+let ctx,bus,master,enabled=true,mix={},music
+function channel(id){
+ if(['roar','howl','shift'].includes(id))return 'wolfVolume'
+ if(['reward','hunt','bullseye','streak'].includes(id))return 'rewardVolume'
+ if(id==='click'||id==='latch')return 'menuVolume'
+ return 'skillVolume'
+}
+const level=key=>(mix[key]??100)/100
+function setGain(node,value){
+ if(node.gain.setTargetAtTime)node.gain.setTargetAtTime(value,ctx.currentTime,.015)
+ else node.gain.value=value
+}
+function updateMusic(){
+ if(music)music.volume=enabled?.52*level('masterVolume')*level('musicVolume'):0
+}
+export function musicTrack(element){music=element;updateMusic()}
+export function soundMix(config){
+ mix=config
+ soundEnabled(config.sound!==false)
+ if(master)setGain(master,level('masterVolume'))
+ for(const node of live)setGain(node.channelGain,node.baseVolume*level(node.channel))
+}
 export function soundEnabled(on){
  enabled=on
+ updateMusic()
  if(!on)for(const node of live)node.stop()
 }
 export function play(id,volume=.52,rate=1,pan=0){
  if(!enabled||!length[id]||!window.AudioContext||volume<.012)return
+ const group=channel(id)
+ if(!level('masterVolume')||!level(group))return
  if(!ctx){
   ctx=new AudioContext()
   bus=ctx.createDynamicsCompressor()
   bus.threshold.value=-12;bus.ratio.value=5;bus.attack.value=.004;bus.release.value=.13
-  bus.connect(ctx.destination)
+  master=ctx.createGain()
+  master.gain.value=level('masterVolume')
+  bus.connect(master);master.connect(ctx.destination)
  }
  if(ctx.state==='suspended')ctx.resume().catch(()=>{})
  if(live.size>26&&volume<.38)return
@@ -162,7 +188,8 @@ export function play(id,volume=.52,rate=1,pan=0){
  const source=ctx.createBufferSource(),gain=ctx.createGain()
  source.buffer=bank.get(id)
  source.playbackRate.value=rate*(.962+Math.random()*.076)
- gain.gain.value=volume
+ source.channel=group;source.channelGain=gain;source.baseVolume=volume
+ gain.gain.value=volume*level(group)
  source.connect(gain)
  if(pan&&ctx.createStereoPanner){
   const side=ctx.createStereoPanner()

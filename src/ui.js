@@ -5,7 +5,8 @@ import {mailbox} from './requests.js'
 import {bountyFor,bountyThreshold} from './recovery.js'
 import {tailor} from './tailor.js'
 import {fieldGuide,anthem} from './fieldguide.js'
-import {preset} from './display.js'
+import {optionsPanel} from './options-panel.js'
+import {defaults,preferences,optionStore} from './options.js'
 import {skillCard} from './techniques.js'
 import {chronicle,portrait} from './chronicle.js'
 import {companion,miningSpeed,swordDamage} from './kin.js'
@@ -23,10 +24,10 @@ export {icon}
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i))
 for(let i=0;i<64;i++)document.querySelector('.embers').insertAdjacentHTML('beforeend','<em style="top:'+Math.random()*125+'%;left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*10+'s"></em>')
 export const art=(i,cls='')=>i>=60?sealArt(i-60,cls):i>=40?modelArt(i,cls):[6,7,10,11,12,13,14,15,16,18,19,27,28,29].includes(i)&&!$('game').hidden?modelArt(i,cls):i===25||i===26?'<div class="art badge" style="color:'+types[i-21].color+'">'+icon('claw')+'</div>':i>=22?sealArt(i-22,cls):i>=13?`<div class="art loot ${cls}" style="--x:${(i-13)%3*50}%;--y:${Math.floor((i-13)/3)*50}%"></div>`:i>=9?`<div class="art alt ${cls}" style="--x:${(i-9)%2*100}%;--y:${i>10?100:0}%"></div>`:`<div class="art ${cls}" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*50}%"></div>`
-import {play,soundEnabled} from './sound.js'
+import {play,soundEnabled,soundMix} from './sound.js'
 let timer
 export function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,2300)}
-export let config={kind:3,hero:0,sound:true,sens:1,flow:false,quality:matchMedia('(pointer: coarse)').matches ? .68 : 1,profile:{coins:0,bag:0,owned:[3],claw:0,unlocked:[0],blocks:0}}
+export let config={...defaults,kind:3,hero:0,sound:true,sens:1,flow:false,quality:matchMedia('(pointer: coarse)').matches ? .68 : 1,profile:{coins:0,bag:0,owned:[3],claw:0,unlocked:[0],blocks:0}}
 export const inPublicRoom=document.querySelector('meta[name=karayel-public-room]')!==null
 export const hosted=inPublicRoom||document.querySelector('meta[name=karayel-hosted]')!==null
 export const localMachine=!hosted&&(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname))
@@ -41,7 +42,24 @@ try{
   Object.assign(config,preferences,JSON.parse(localStorage[saveKey]||'{}'))
  }else Object.assign(config,normal)
 }catch{}
-if(config.sharpness==null||config.sharpness===.52)config.sharpness=1
+Object.assign(config,defaults,preferences(config))
+let store,edited=false
+export function memberOptions(account){
+ const current=store=optionStore(account.api,account.id,()=>toast('Ayarlar bu oturum için uygulandı. Hesaba kaydedilemedi.'))
+ edited=false
+ current.load().then(values=>{
+  if(edited||store!==current)return
+  Object.assign(config,values)
+  soundMix(config)
+  if($('options'))panel('settings')
+ })
+}
+export function saveOptions(){
+ edited=true
+ store?.save(config)
+ save()
+}
+export const flushOptions=()=>store?.flush()
 if(debug){
  config.profile=unlockSkills(config.profile)
  config.remote=unlockSkills(config.remote||{coins:0})
@@ -52,7 +70,7 @@ export function toggleDebug(){
  try{localStorage.wolfpvpDebugEnabled=debug?'0':'1'}catch{toast('Tarayıcı kaydı kapalı.');return}
  location.reload()
 }
-soundEnabled(config.sound)
+soundMix(config)
 const current=()=>config.online?config.remote||{coins:0,owned:[3]}:config.profile
 export function lobby(){
  $('sound').innerHTML='<i>'+icon(config.sound?'sound':'mute')+'</i>'
@@ -122,7 +140,7 @@ export function panel(type,p=config.profile,index=0){
  casePanel(p,i,s);break}
  case 'debugBusy':modal('Debug profili kullanımda','<p>Sunucunun debug profili ilk yerel tarayıcıya ayrıldı. İkinci oyuncu olarak normal kaydınla girebilirsin.</p>'+btn('debug','Normal kayda geç')+btn('close','Kapat'));break
  case 'mode':modal('Oyun modu',btn('local','Tek başına oyna')+btn('online','Çok oyunculu')+(localMachine?btn('debug',debug?'Normal kayda geç':'Debug kaydına geç')+'<p>Debug kaydında tüm yetenekler, kurtlar ve pençeler açık. Dövme parçalarını ücretsiz kasa açarak toplayabilirsin. Yeteneklerde bekleme süresi yok. Modu değiştirdiğinde lobi yeniden yüklenir.</p>':'')+'<p>Tek başına oynamak için HTML yeterli. Ağ oyunu için sunucu bilgisayarında WOLF-BASLAT.cmd dosyasını çalıştır. Aynı ağdaki oyuncular sunucu adresini tarayıcıda açabilir.</p>');break
- case 'settings':modal('Ayarlar',btn('touchMode','Dokunmatik kontroller  ·  '+['Otomatik','Açık','Kapalı'][config.touchMode||0])+(config.online?'':btn('bots','Arena botları  ·  '+((config.bots??3)||'Kapalı')+'   ›'))+btn('autorun','Otomatik koşu  ·  '+(config.autoRun===false?'Kapalı':'Açık'))+line('Bakış hassasiyeti','<input id="sens" type="range" min=".3" max="2.4" step=".1" value="'+config.sens+'">')+(config.online?line('Gökyüzü','Ortak gece ve gündüz'):btn('daylight','Gökyüzü  ·  '+['Otomatik','Gündüz','Akşam'][config.timeMode||0]+'    ›'))+btn('quality','Grafik  ·  '+preset(config.quality)+(config.quality===1&&config.flow===false?'  /  Sabit çözünürlük':'  /  Otomatik'))+(config.quality>=1?btn('flow','Akıcı görüntü  ·  '+(config.flow===false?'Kapalı':config.effects===false?'Işığı aç':'Otomatik')):'')+btn('effects','Temas gölgesi ve ışık • '+(config.quality<.9?'Dengeli veya yüksek grafikte':config.effects===false?'Kapalı':'Açık'))+btn('rays','Işın takibi • '+(config.quality<.9?'Dengeli veya yüksek grafikte':config.effects===false?'Işığı aç':(config.rays??config.quality>=1)?'Açık':'Kapalı'))+(config.quality>=.9&&config.effects!==false?line('Keskinlik','<input aria-label="Keskinlik" id="clarity" type="range" min="0" max="1" step=".01" value="'+(config.sharpness??1)+'">'):'')+btn('gore','Kan ve parçalanma • '+(config.gore===false?'Kapalı':'Açık'))+(document.fullscreenEnabled?btn('full','Tam ekranı değiştir'):'')+btn('close','Tamam','cta'));if($('clarity'))$('clarity').oninput=e=>{config.sharpness=+e.target.value;save()};$('sens').oninput=e=>{config.sens=+e.target.value;save()};break
+ case 'settings':optionsPanel(config,modal,btn,saveOptions);break
  case 'pause':modal('Oyun menüsü',btn('close','Devam et','cta')+(document.documentElement.classList.contains('touch')?'<div class="touchMore">'+[['tab','Oyuncular'],['dance','Danslar'],['guild','Lonca'],['trophies','Kelleler']].map(([id,name])=>'<button class="opt" data-tab="'+id+'">'+name+'</button>').join('')+'</div>'+(p.wolf?btn('lens','Kurt bakışını değiştir'):safe(p)?btn('podium','Sezon sıralaması'):''):'')+'<button class="opt etched" data-tab="contest"><i>'+icon('users')+'</i>Etkinlikler'+(document.documentElement.classList.contains('touch')?'':'　·　I')+'</button>'+(rankOf(p)?'<button class="opt etched" data-tab="staff"><i>'+icon('cog')+'</i>Sunucu yönetimi</button>':'')+btn('help','Nasıl oynanır?')+'<button class="opt etched" data-tab="news"><i>'+icon('book')+'</i>Güncelleme notları　·　v'+release.version+'</button><button class="opt etched" data-tab="lore"><i>'+icon('book')+'</i>Ocak kayıtları</button>'+btn('settings','Ayarlar')+btn('home','Üsse dön')+btn('quit','Lobiye dön'));break
  }
 }

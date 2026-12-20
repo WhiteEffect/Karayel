@@ -1,6 +1,6 @@
 // Public Server rooms are social practice sessions. Never promote browser
 // preferences or peer packets into the authoritative ranked account store.
-import {createWorld,join,tick,profile,types,action,safe,roomNotice,maxHp} from './world.js'
+import {createWorld,join,tick,profile,types,action,safe,roomNotice,maxHp,idleShelter} from './world.js'
 import {mayFly} from './authority.js'
 import {companion,restoreLooks,validLook,lookCode} from './kin.js'
 import {library,validDesign} from './pelts.js'
@@ -117,6 +117,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
  const guild=roomGuild(w,me,api,save,member,peers)
  let lastSend=-100,lastWrite=0,number=0,closed=false
  let lastActive=clock(),background=false,pulseTimer,lastYaw,lastPitch
+ let lastSim=0,lastPulse=0,pumping=false
  let portrait='',savedPortrait='',portraitQueue=Promise.resolve()
  let lastLook='',lastCard='',checkLook=0,refreshLook=true,lastBroadcast=-Infinity
  // Presentation only. A remote card never changes an account, guild
@@ -162,9 +163,10 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   return portraitQueue
  }
  function park(p){
-  if(p.dead||p.hit>0||p.court!=null||p.lock||p.frost)return
-  if(!safe(p)||p.flying)action(w,p,'home')
-  p.afk=safe(p)
+  if(p.dead||p.afk)return
+  idleShelter(w,p)
+  delete inputs[p.id]
+  combat.remove(p.id)
  }
  const receive=({sender,data,session_id:session}={})=>{
   const key=member(sender),name=safeName(sender?.username)
@@ -221,13 +223,15 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   if(!data.flying||q.flying)combat.observe(key,data.seq,pos,control.yaw)
   mines.observe(key,{...control,x:pos[0],y:pos[1],z:pos[2],wolf:q.wolf,slot:q.slot,kind})
   if(control.clicks)control.sample={seq:data.seq,view:data.view}
-  q.afk=false
+  q.afk=data.idleMs>=afkMs&&safe(q)
   if(data.background||data.idleMs>=afkMs){
    peer.queue.length=0;peer.latest=null;delete inputs[key];q.gallop=0
   }else{
    if((control.clicks||control.keys.length)&&peer.queue.length<8)peer.queue.push(control)
    peer.latest={...control,keys:[],clicks:0,sample:undefined}
   }
+  // Incoming poses also wake the simulation when hidden timers are throttled.
+  if(background)idleStep(at,!!(control.clicks||control.keys.length))
  }
  const remove=(key,announce=true,retire=true)=>{
   const session=peers.get(key)?.session
@@ -320,42 +324,27 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   const at=clock()
   if(at-lastActive>=afkMs&&!me.afk)park(me)
   send({yaw:me.yaw,pitch:me.pitch},at)
+  lastPulse=at
  }
- const flush=()=>Promise.all([writer.flush(),savePortrait()])
- return {world:w,flush,history:writer.rows,portrait(image,original){
-  if(closed||!picture(image))return
-  if(image!==portrait){portrait=image;checkLook=0}
-  // This API posts to the embedding Karayel page only, never to other players.
-  if(typeof original==='string'&&original.startsWith('data:image/png;base64,')&&original.length<262200)
-   api.portrait?.(id,image,original)
- },activity(){
-  if(!closed&&!background){lastActive=clock();me.afk=false}
- },background(hidden){
-  if(closed||background===hidden)return
-  background=hidden
-  clearInterval(pulseTimer)
-  if(hidden){
-   me.gallop=0
-   delete inputs[id]
-   pulseTimer=setInterval(pulse,10000)
-   if(me.dead){
-    const wake=setTimeout(()=>{
-     if(!closed&&background&&me.dead)pulse()
-    },Math.ceil(me.dead*1000)+20)
-    wake.unref?.()
-   }
-   flush()
-  }
-  pulse()
- },step(a,dt,now){
-  if(closed||background)return
-  const at=clock()
-  if(at-lastActive>=afkMs&&!me.afk)park(me)
-  if(a.forward||a.right||a.jump||a.fire||a.clicks||a.keys.some(k=>k!=='cancelAim')||
-     lastYaw!=null&&(a.yaw!==lastYaw||a.pitch!==lastPitch)){
-   lastActive=at;me.afk=false
-  }
-  lastYaw=a.yaw;lastPitch=a.pitch
+ // No rendering and no local actions. Keep the same combat rules and send
+ // fresh poses while the character can still be hit. Bound catch-up work.
+ function idleStep(at,urgent=false){
+  if(closed||!background||pumping)return
+  const elapsed=at-lastSim
+  const due=at-lastActive>=afkMs&&!me.afk&&!me.dead
+  if(!due&&elapsed<(urgent?1:95))return
+  pumping=true
+  try{
+   lastSim=at
+   if(due)park(me)
+   if(!safe(me)||me.dead||me.flying){
+    const hp=me.hp
+    simulate({yaw:me.yaw,pitch:me.pitch,first:me.first,keys:[]},Math.min(1,Math.max(.001,elapsed/1000)),at,at)
+    if(hp!==me.hp||life.changed||at-lastPulse>=175)pulse()
+   }else if(due||at-lastPulse>=5000)pulse()
+  }finally{pumping=false}
+ }
+ function simulate(a,dt,now,at){
   const serverTime=serverNow()
   mines.advance(serverTime)
   w.skyTime=(serverTime%360000)/1000
@@ -371,7 +360,7 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   }
   const toggleFlight=a.keys.includes('fly')&&mayFly(me)
   const flightInput=toggleFlight&&cleanInput(a)
-  if(!toggleFlight&&(now-lastSend>=95||a.clicks||a.keys.length)){
+  if(!background&&!toggleFlight&&(now-lastSend>=95||a.clicks||a.keys.length)){
    lastSend=now
    send(a,at)
   }
@@ -383,15 +372,57 @@ export function publicRoom(account,onError=()=>{},clock=Date.now){
   for(let i=0;i<n;i++)tick(w,inputs,dt/n)
   life.update()
   if(life.changed){
-   lastSend=now
-   send({yaw:me.yaw,pitch:me.pitch},at)
+   if(!background){
+    lastSend=now
+    send({yaw:me.yaw,pitch:me.pitch},at)
+   }
    flush()
   }
   watchDuels(serverTime)
   controls.after(commands)
+  if(background)return
   if(toggleFlight){lastSend=now;send(flightInput,at)}
   shareLook(now)
   if(now-lastWrite>5000){lastWrite=now;flush()}
+ }
+ const flush=()=>Promise.all([writer.flush(),savePortrait()])
+ return {world:w,flush,history:writer.rows,portrait(image,original){
+  if(closed||!picture(image))return
+  if(image!==portrait){portrait=image;checkLook=0}
+  // This API posts to the embedding Karayel page only, never to other players.
+  if(typeof original==='string'&&original.startsWith('data:image/png;base64,')&&original.length<262200)
+   api.portrait?.(id,image,original)
+ },activity(){
+  if(!closed&&!background){
+   const now=clock()
+   if(now-lastActive>=afkMs)park(me)
+   lastActive=now;me.afk=false
+  }
+ },background(hidden){
+  if(closed||background===hidden)return
+  if(!hidden)idleStep(clock(),true)
+  background=hidden
+  clearInterval(pulseTimer)
+  if(hidden){
+   lastSim=clock()
+   me.gallop=me.aimIce=0
+   delete inputs[id]
+   pulseTimer=setInterval(()=>idleStep(clock()),200)
+   pulseTimer.unref?.()
+   flush()
+  }else lastSend=-Infinity
+  pulse()
+ },step(a,dt,now){
+  if(closed)return
+  const at=clock()
+  if(background)return idleStep(at)
+  if(at-lastActive>=afkMs&&!me.afk)park(me)
+  if(a.forward||a.right||a.jump||a.fire||a.clicks||a.keys.some(k=>k!=='cancelAim')||
+     lastYaw!=null&&(a.yaw!==lastYaw||a.pitch!==lastPitch)){
+   lastActive=at;me.afk=false
+  }
+  lastYaw=a.yaw;lastPitch=a.pitch
+  simulate(a,dt,now,at)
  },close(){
   if(closed)return Promise.all([writer.close(),portraitQueue])
   closed=true;clearInterval(pulseTimer)

@@ -2,6 +2,14 @@
 export const studio='M-TR Studios',creator='WhiteEffect'
 export const notes=[
  {
+  version:'0.12.11',date:'2026-12-20',title:'Kamera, ses ve arka planda savaş',
+  changes:[
+   ['Kamera','Birinci ve üçüncü şahıs görüş açılarını ayrı ayarla. Koşarken görüşün genişlemesini ve kameranın sallanmasını azaltabilir, yakınlaştırma hassasiyetini değiştirebilirsin.'],
+   ['Ses','Genel ses, kurt sesleri, yetenekler, av ödülleri, menü ve müze kaydının ses düzeylerini ayrı ayrı seç.'],
+   ['Arena','Başka sekmeye geçtiğinde bağlantın sürdüğü sürece saldırılar işlemeye devam eder. 60 saniye hareketsiz kaldığında odadan ayrılmadan sığınağa dönersin.']
+  ]
+ },
+ {
   version:'0.12.10',date:'2026-12-20',title:'Arenada ölüm ve yeniden doğuş',
   changes:[
    ['Yakın dövüş','Rakibin canı kendi oyunundan gelen bilgilerle eşitlenir. Av ve can puanı için vuruşun rakibin ölüm kaydıyla eşleşmesi gerekir.'],

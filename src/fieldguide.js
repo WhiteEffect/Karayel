@@ -132,6 +132,7 @@ const flag=`<svg viewBox="0 0 180 120" class="nationalFlag" role="img" aria-labe
  <circle cx="67.5" cy="60" r="24" fill="#bb1829"/>
  <path fill="#fff" d="M90 60 100.36 56.63 100.36 45.73 106.77 54.55 117.14 51.18 110.73 60 117.14 68.82 106.77 65.45 100.36 74.27 100.36 63.37Z"/>
 </svg>`
+import {musicTrack} from './sound.js'
 const song='ANTHEM_OGG'
 let recording,inHall=false
 export const hallPlaying=()=>inHall
@@ -139,7 +140,7 @@ export function toggleHallAnthem(error){
  if(inHall)return stopAnthem()
  stopAnthem()
  const audio=recording=new Audio()
- inHall=true;audio.volume=.52
+ inHall=true;musicTrack(audio)
  audio.onended=()=>{if(recording===audio)stopAnthem()}
  audio.src=song
  audio.play().catch(()=>{if(recording===audio){stopAnthem();error('Kayıt açılamadı.')}})
@@ -151,6 +152,7 @@ export function stopAnthem(){
  recording.removeAttribute('src')
  recording.load()
  recording=null
+ musicTrack(null)
 }
 export function anthem(modal){
  stopAnthem()
@@ -171,7 +173,7 @@ export function anthem(modal){
  const el=id=>document.getElementById(id)
  const play=el('marchPlay'),seek=el('marchSeek'),time=el('marchTime')
  const audio=recording=new Audio()
- audio.volume=.52
+ musicTrack(audio)
  const stamp=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
  function sync(){
   if(audio!==recording)return

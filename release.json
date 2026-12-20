@@ -1,16 +1,20 @@
 {
   "game": "Karayel",
-  "version": "0.12.10",
+  "version": "0.12.11",
   "date": "2026-12-20",
-  "title": "Arenada ölüm ve yeniden doğuş",
+  "title": "Kamera, ses ve arka planda savaş",
   "changes": [
     [
-      "Yakın dövüş",
-      "Rakibin canı kendi oyunundan gelen bilgilerle eşitlenir. Av ve can puanı için vuruşun rakibin ölüm kaydıyla eşleşmesi gerekir."
+      "Kamera",
+      "Birinci ve üçüncü şahıs görüş açılarını ayrı ayarla. Koşarken görüşün genişlemesini ve kameranın sallanmasını azaltabilir, yakınlaştırma hassasiyetini değiştirebilirsin."
     ],
     [
-      "Yeniden doğuş",
-      "Ölen oyuncu 4 saniye sonra insan olarak sığınakta doğar. Ceset arenada 10 saniye kalır. Eski konum bilgileri oyuncuyu savaş alanına geri taşımaz."
+      "Ses",
+      "Genel ses, kurt sesleri, yetenekler, av ödülleri, menü ve müze kaydının ses düzeylerini ayrı ayrı seç."
+    ],
+    [
+      "Arena",
+      "Başka sekmeye geçtiğinde bağlantın sürdüğü sürece saldırılar işlemeye devam eder. 60 saniye hareketsiz kaldığında odadan ayrılmadan sığınağa dönersin."
     ]
   ]
 }

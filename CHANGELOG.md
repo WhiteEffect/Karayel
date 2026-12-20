@@ -1,5 +1,13 @@
 # Karayel sürüm notları
 
+## 0.12.11 · Kamera, ses ve arka planda savaş
+
+2026-12-20
+
+- **Kamera** — Birinci ve üçüncü şahıs görüş açılarını ayrı ayarla. Koşarken görüşün genişlemesini ve kameranın sallanmasını azaltabilir, yakınlaştırma hassasiyetini değiştirebilirsin.
+- **Ses** — Genel ses, kurt sesleri, yetenekler, av ödülleri, menü ve müze kaydının ses düzeylerini ayrı ayrı seç.
+- **Arena** — Başka sekmeye geçtiğinde bağlantın sürdüğü sürece saldırılar işlemeye devam eder. 60 saniye hareketsiz kaldığında odadan ayrılmadan sığınağa dönersin.
+
 ## 0.12.10 · Arenada ölüm ve yeniden doğuş
 
 2026-12-20

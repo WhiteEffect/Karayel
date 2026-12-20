@@ -44,12 +44,13 @@ import {sunPass} from './sunpass.js'
 import {crouchDrop} from './stance.js'
 import {behindDeck} from './deck.js'
 import {arena,character,clear,group} from './art.js'
-import {config as cfg,debug,toggleDebug,$,icon,panel,lobby,modal,toast,save} from './ui.js'
+import {config as cfg,debug,toggleDebug,$,icon,panel,lobby,modal,toast,save,saveOptions,memberOptions,flushOptions} from './ui.js'
+import {cameraAngle} from './options.js'
 const visor=lensDrops($('lensDrops')),readout=battleReadout()
 let combatFx,finishFrame,show,field,lastGuild='',lastChat=''
 let canvas=$('world'),renderer,scene,cam,drawMap,outline,w,id,socket,online=location.protocol.startsWith('http'),models={},buttons={},first=false,seq=0,playing=false,dialog='',last=0,fire=false,saveKey='',sent=0
 const clickTimes=[]
-import {play as sfx,eventSound,movementSound} from './sound.js'
+import {play as sfx,eventSound,movementSound,soundMix} from './sound.js'
 // Keep the face in the frame without turning the player or concealing a close opponent.
 function portraitSide(w,p,angle,last){
  const nearby=Object.values(w.players).filter(q=>q!==p&&!q.dead&&Math.abs(p.y-q.y)<2.65&&distance(p,q)<5.8&&!hiddenFrom(p,q))
@@ -178,6 +179,7 @@ function lock(){
  try{canvas.requestPointerLock?.()?.catch(()=>{})}catch{}
 }
 function close(){
+ if(dialog==='settings')flushOptions()
  if(dialog==='chat'){
   $('endChat').hidden=true
   $('message').blur();$('message').hidden=true;$('message').value='';lastChat=null
@@ -210,12 +212,13 @@ if(inPublicRoom)cfg.online=online=true
 if(!inPublicRoom)mode()
 if(inPublicRoom){
  window.karayelFinish=()=>{
-  const pending=room?.close()
+  const pending=Promise.all([room?.close(),flushOptions()])
   if(playing)quit()
   return pending
  }
  publicAccount(window.ZonelyMinigame).then(account=>{
   publicLogin=account
+  if(!account.official)memberOptions(account)
   account.onExit=reason=>{
    if(publicLogin!==account||!playing)return
    const done=window.karayelFinish()
@@ -262,9 +265,11 @@ document.addEventListener('click',e=>{
  }
  if(['settings','help'].includes(key))open(key)
  if(key==='touchMode'){cfg.touchMode=((cfg.touchMode||0)+1)%3;pad.updateMode();resize();open('settings');save()}
- if(key==='autorun'){cfg.autoRun=cfg.autoRun===false;open('settings');save()}
+ if(key==='audioEnabled'){cfg.sound=!cfg.sound;soundMix(cfg);lobby();open('settings');saveOptions()}
+ if(key==='invertY'){cfg.invertY=!cfg.invertY;open('settings');saveOptions()}
+ if(key==='autorun'){cfg.autoRun=cfg.autoRun===false;open('settings');saveOptions()}
  if(key==='daylight'&&!online){cfg.timeMode=((cfg.timeMode||0)+1)%3;open('settings');save()}
- if(key==='gore'){cfg.gore=cfg.gore===false;open('settings');save()}
+ if(key==='gore'){cfg.gore=cfg.gore===false;open('settings');saveOptions()}
  if(key==='rays'){
   if(cfg.quality<.9){cfg.quality=.9;renderScale=1;nextShadow=0;if(renderer)renderer.shadowMap.enabled=true;resize();cfg.rays=true}
   else cfg.rays=cfg.effects===false||!(cfg.rays??cfg.quality>=1)
@@ -463,8 +468,11 @@ function storeProfile(){
  else cfg.profile=record
  cfg.hero=p.hero;cfg.kind=p.kind;save();saveKey=key
 }
-window.addEventListener('pagehide',()=>{if(playing){storeProfile();room?.close()}})
-document.addEventListener('visibilitychange',()=>room?.background(document.hidden))
+window.addEventListener('pagehide',()=>{if(playing){storeProfile();flushOptions();room?.close()}})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)flushOptions()
+ room?.background(document.hidden)
+})
 if(inPublicRoom)for(const event of ['keydown','pointerdown','wheel'])document.addEventListener(event,()=>room?.activity(),{passive:true})
 function quit(){
  if(playing)storeProfile()
@@ -495,7 +503,8 @@ document.addEventListener('pointerlockchange',()=>{
 })
 document.addEventListener('mousemove',e=>{
  if(!playing||pad.enabled||capturesInput())return
- let dx=e.movementX*(1-.72*zoom),dy=e.movementY*(1-.72*zoom)
+ const gain=1-(1-cfg.zoomSens/100)*zoom
+ let dx=e.movementX*gain,dy=e.movementY*gain*(cfg.invertY?-1:1)
  if(!mouse&&!drag)return
  if(orbit){
   orbitYaw+=dx*.005*cfg.sens;orbitPitch=clamp(orbitPitch+dy*.004*cfg.sens,-.58,1.26)
@@ -594,7 +603,12 @@ window.onmouseup=e=>{
  if(e.button===2&&!interactionClick&&playing&&!capturesInput())keys.push('release')
  drag=!!e.buttons
 }
-window.onblur=()=>{reset();if(playing&&!capturesInput())open('pause')}
+window.onblur=()=>{
+ reset()
+ if(playing&&!capturesInput())open('pause')
+ if(room){flushOptions();room.background(true)}
+}
+window.addEventListener('focus',()=>{if(!document.hidden)room?.background(false)})
 window.onkeyup=e=>{buttons[e.code]=false;if(e.code==='Tab'&&dialog==='tab')close()}
 window.onkeydown=e=>{
  if(!playing){if(e.code==='Escape')close();if(e.code==='Enter'&&!capturesInput())$('play').click();return}
@@ -608,6 +622,7 @@ window.onkeydown=e=>{
   return
  }
  if(dialog==='staff'&&e.target.closest?.('#staffSearch')&&e.code!=='Escape')return
+ if(dialog==='settings'&&e.code!=='Escape')return
  if(dialog==='chat'){
   if(e.isComposing)return
   if(e.code==='Tab'||e.code==='KeyT'&&e.repeat&&!$('message').value)e.preventDefault()
@@ -706,9 +721,9 @@ function changeView(p){
 const pad=touchControls({
  cfg,ready:()=>playing&&!dialog&&!!player()&&!player().dead,
  look(dx,dy){
-  const gain=(1-.72*zoom)*cfg.sens
+  const gain=(1-(1-cfg.zoomSens/100)*zoom)*cfg.sens
   // Touch input is already filtered by the browser. Keep drag feedback direct.
-  yaw+=dx*gain;pitch=clamp(pitch+dy*gain,-1.05,1.42)
+  yaw+=dx*gain;pitch=clamp(pitch+dy*gain*(cfg.invertY?-1:1),-1.05,1.42)
  },
  press(k){
   const p=player()
@@ -1269,10 +1284,11 @@ function render(p,t,dt){
  const chase=wolfCamera(p.wolf&&!view&&!safe(p)&&!aiming&&!tumble&&!p.gallop&&!p.climb?pitch:0)
  const aimH=centred?(p.wolf?1.52:1.13):p.launch?1.39:aiming?1.9:view?eyeHeight(p):p.climb?1.95:p.gallop?1.87:T.MathUtils.lerp((safe(p)?(p.kind===4?2.46:2.7):chase.aim)+(safe(p)?Math.max(0,pitch-.42)*1.12:0),1.39,acrobat)
  const sway=runBlend*(p.wolf?Math.sin(t*(p.sprint?14.1:10.75)):-Math.cos(2*(models[id]?.root.userData.phase||0)-1.4))
- let aim=new T.Vector3(p.x,footY+aimH-(view||centred?0:crouchDrop(p))-impact-.10*transition+.016*sway,p.z)
+ const motion=cfg.cameraMotion/100
+ let aim=new T.Vector3(p.x,footY+aimH-(view||centred?0:crouchDrop(p))+motion*(-impact-.10*transition+.016*sway),p.z)
  const wide=p.wolf&&!aiming?[0,0,11,20][p.lens]:0
  zoom=damp(zoom,(buttons.KeyC||pad.held('zoom'))&&!p.dead&&!capturesInput()&&!podium?1:0,16,dt)
- cam.fov=lens(cam.fov,(wide+(aiming?52:view?68:p.gallop?75:p.climb?65:p.dive?69:61)+runBlend*(p.sprint?5:1.6)+transition*3+(p.shot?13:p.haste?5:0))*(1-.735*zoom),dt,zoom>.01?32:13)
+ cam.fov=lens(cam.fov,cameraAngle(cfg,view,aiming,p,runBlend,transition,wide,zoom),dt,zoom>.01?32:13)
  if(podium)cam.fov=Math.max(53,Math.min(92,Math.atan(.95/cam.aspect)*360/Math.PI))
  cam.updateProjectionMatrix()
  const over=safe(p)&&pitch>.48
@@ -1300,7 +1316,7 @@ function render(p,t,dt){
  if(centred)cam.lookAt(aim.addScaledVector(dir,(1-space)*.75))
  else if(landing?.aimed)cam.lookAt(landing.x,landing.y+.06,landing.z)
  else cam.lookAt(aim.addScaledVector(dir,cameraFocus))
- cam.rotateZ(lean)
+ cam.rotateZ(lean*motion)
  if(podium){
   const retreat=Math.max(0,8.4/(cam.aspect*Math.tan(cam.fov*Math.PI/360))-8.85)
   cam.position.set(-16.1+retreat,terrace+2.68-.138*retreat,0)
