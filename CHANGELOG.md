@@ -1,5 +1,12 @@
 # Karayel sürüm notları
 
+## 0.12.16 · Taklada pençe teması
+
+2026-12-20
+
+- **Takla** — Havada sağ veya sol pençen rakibe değdiğinde darbe o anda işler. Aynı taklada iniş hasarı o rakibe tekrar uygulanmaz. Dönüş boyunca korunursun.
+- **Pençe izleri** — Pençenin değdiği duvar, zemin ve maden yüzeylerinde çizikler kalır. Gülle hücumu yandan pençeyle yakaladığı ilk rakipte durur.
+
 ## 0.12.15 · Mobil performans ve bağlantı göstergesi
 
 2026-12-20
